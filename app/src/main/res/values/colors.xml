@@ -11,6 +11,8 @@
     <!-- Material 3 Expressive Light Settings Palette -->
     <color name="ice_canvas">#EBEFF5</color>
     <color name="ice_card_surface">#FFFFFF</color>
+    <color name="ice_popup_surface">#FFFFFF</color>
+    <color name="ice_popup_stroke">#12000000</color>
     <color name="ice_card_ripple">#16000000</color>
     <color name="ice_accent">#147BF4</color>
     <color name="ice_accent_soft">#DCEBFF</color>
