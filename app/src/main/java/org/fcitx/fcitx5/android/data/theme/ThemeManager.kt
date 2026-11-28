@@ -27,8 +27,6 @@ object ThemeManager {
     val BuiltinThemes = listOf(
         ThemePreset.OriginLight,
         ThemePreset.OriginDark,
-        ThemePreset.FrostedLight,
-        ThemePreset.FrostedDark,
         ThemePreset.MaterialLight,
         ThemePreset.MaterialDark,
         ThemePreset.PixelLight,

@@ -273,9 +273,7 @@ class CnEnLanguageKey(
     percentWidth: Float = 0.115f,
     variant: Variant = Variant.Alternative
 ) : KeyDef(
-    Appearance.Text(
-        displayText = "中/英",
-        textSize = 14f,
+    Appearance.CnEn(
         percentWidth = percentWidth,
         variant = variant,
         viewId = R.id.button_lang

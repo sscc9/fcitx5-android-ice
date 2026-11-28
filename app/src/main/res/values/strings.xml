@@ -124,7 +124,6 @@
     <string name="punctuation_pos_bottom">Bottom (Portrait only)</string>
     <string name="punctuation_pos_top_right">Top Right</string>
     <string name="punctuation_pos_none">None</string>
-    <string name="keyboard_blur">Translucent keyboard blur (Android 12+)</string>
     <string name="bottom_row_layout">Bottom row layout</string>
     <string name="bottom_row_layout_modern_cn">Modern Chinese (符 | 123 | , | Space | 。 | 中/英)</string>
     <string name="bottom_row_layout_classic">Classic (?123 | , | 🌐 | Space | 。)</string>

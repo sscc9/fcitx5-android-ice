@@ -99,12 +99,5 @@ class NavigationBarManager {
                 if (!keyBorder && theme is Theme.Builtin) theme.keyboardColor else theme.backgroundColor
             )
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val isTranslucent = Color.alpha(theme.backgroundColor) < 255
-            val enableBlur = ThemeManager.prefs.keyboardBlur.getValue() && isTranslucent
-            runCatching {
-                window.setBackgroundBlurRadius(if (enableBlur) 64 else 0)
-            }
-        }
     }
 }

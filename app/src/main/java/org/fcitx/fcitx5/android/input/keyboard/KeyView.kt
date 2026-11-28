@@ -8,7 +8,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -31,6 +33,7 @@ import org.fcitx.fcitx5.android.data.theme.ThemePrefs.PunctuationPosition
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef.Appearance.Border
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef.Appearance.Variant
+import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.styledFloat
 import org.fcitx.fcitx5.android.utils.unset
 import splitties.dimensions.dp
@@ -476,5 +479,74 @@ class ImageTextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.ImageT
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         updateMargins(newConfig.orientation)
+    }
+}
+
+@SuppressLint("ViewConstructor")
+class CnEnKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.CnEn) :
+    KeyView(ctx, theme, def) {
+
+    var isChinese: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            badgeView.invalidate()
+        }
+
+    private val badgeView = object : View(ctx) {
+        private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            textSize = dp(14.5f)
+            typeface = Typeface.DEFAULT_BOLD
+            color = theme.keyTextColor
+        }
+        private val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            textSize = dp(11.5f)
+            typeface = Typeface.DEFAULT
+            color = theme.altKeyTextColor.alpha(0.45f)
+        }
+        private val slashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeWidth = dp(1.1f)
+            strokeCap = Paint.Cap.ROUND
+            color = theme.altKeyTextColor.alpha(0.32f)
+        }
+
+        private fun drawCenteredChar(canvas: Canvas, ch: String, x: Float, y: Float, paint: Paint) {
+            val fm = paint.fontMetrics
+            val baseline = y - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(ch, x, baseline, paint)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val cx = width / 2f
+            val cy = height / 2f
+            val dx = dp(7.0f)
+            val dy = dp(5.0f)
+
+            // Diagonal slash in center
+            canvas.drawLine(
+                cx + dp(3.8f), cy - dp(6.2f),
+                cx - dp(3.8f), cy + dp(6.2f),
+                slashPaint
+            )
+
+            // Top-left "中", bottom-right "英"
+            val cnPaint = if (isChinese) activePaint else inactivePaint
+            val enPaint = if (isChinese) inactivePaint else activePaint
+            drawCenteredChar(canvas, "中", cx - dx, cy - dy, cnPaint)
+            drawCenteredChar(canvas, "英", cx + dx, cy + dy, enPaint)
+        }
+    }.apply {
+        isClickable = false
+        isFocusable = false
+    }
+
+    init {
+        appearanceView.apply {
+            add(badgeView, lParams(matchParent, matchParent) {
+                centerInParent()
+            })
+        }
     }
 }

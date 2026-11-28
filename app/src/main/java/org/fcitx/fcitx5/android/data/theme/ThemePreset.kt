@@ -58,58 +58,6 @@ object ThemePreset {
         genericActiveForegroundColor = 0xffffffff
     )
 
-    val FrostedLight = Theme.Builtin(
-        name = "FrostedLight",
-        isDark = false,
-        backgroundColor = 0xd9eff2f7,
-        barColor = 0xd9eff2f7,
-        keyboardColor = 0xd9eff2f7,
-        keyBackgroundColor = 0xf2ffffff,
-        keyTextColor = 0xff181b22,
-        candidateTextColor = 0xff181b22,
-        candidateLabelColor = 0xff181b22,
-        candidateCommentColor = 0xff6e7787,
-        altKeyBackgroundColor = 0xcce0e5ee,
-        altKeyTextColor = 0xff434b59,
-        accentKeyBackgroundColor = 0xff2979ff,
-        accentKeyTextColor = 0xffffffff,
-        keyPressHighlightColor = 0x18000000,
-        keyShadowColor = 0x80b8c2d1,
-        popupBackgroundColor = 0xf8ffffff,
-        popupTextColor = 0xff181b22,
-        spaceBarColor = 0xf2ffffff,
-        dividerColor = 0x14000000,
-        clipboardEntryColor = 0xe8ffffff,
-        genericActiveBackgroundColor = 0xff2979ff,
-        genericActiveForegroundColor = 0xffffffff
-    )
-
-    val FrostedDark = Theme.Builtin(
-        name = "FrostedDark",
-        isDark = true,
-        backgroundColor = 0xd414161b,
-        barColor = 0xd414161b,
-        keyboardColor = 0xd414161b,
-        keyBackgroundColor = 0xdc2a2f39,
-        keyTextColor = 0xfff3f5f9,
-        candidateTextColor = 0xfff3f5f9,
-        candidateLabelColor = 0xfff3f5f9,
-        candidateCommentColor = 0xff929cad,
-        altKeyBackgroundColor = 0xc81e222b,
-        altKeyTextColor = 0xffbcc5d4,
-        accentKeyBackgroundColor = 0xff3b82f6,
-        accentKeyTextColor = 0xffffffff,
-        keyPressHighlightColor = 0x28ffffff,
-        keyShadowColor = 0x8807090c,
-        popupBackgroundColor = 0xf2303642,
-        popupTextColor = 0xfff3f5f9,
-        spaceBarColor = 0xdc2a2f39,
-        dividerColor = 0x1cffffff,
-        clipboardEntryColor = 0xdc2a2f39,
-        genericActiveBackgroundColor = 0xff3b82f6,
-        genericActiveForegroundColor = 0xffffffff
-    )
-
     val MaterialLight = Theme.Builtin(
         name = "MaterialLight",
         isDark = false,

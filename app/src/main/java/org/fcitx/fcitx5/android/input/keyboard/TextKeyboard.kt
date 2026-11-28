@@ -6,12 +6,6 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Typeface
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
-import android.text.style.StyleSpan
 import android.view.View
 import androidx.annotation.Keep
 import androidx.core.view.allViews
@@ -109,25 +103,8 @@ class TextKeyboard(
         fun currentLayout(): List<List<KeyDef>> = TopThreeRows + listOf(currentBottomRow())
 
         fun updateCnEnLangLabel(lang: KeyView, theme: Theme, ime: InputMethodEntry) {
-            val textLang = lang as? TextKeyView ?: return
-            val isChinese = Shuangpin18KeyHelper.isChineseInputMethod(ime)
-            val label = SpannableString("中/英")
-            val activeColor = theme.keyTextColor
-            val mutedColor = theme.altKeyTextColor.alpha(0.55f)
-            if (isChinese) {
-                label.setSpan(StyleSpan(Typeface.BOLD), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(ForegroundColorSpan(activeColor), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(RelativeSizeSpan(1.05f), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(ForegroundColorSpan(mutedColor), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(RelativeSizeSpan(0.85f), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            } else {
-                label.setSpan(ForegroundColorSpan(mutedColor), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(RelativeSizeSpan(0.85f), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(StyleSpan(Typeface.BOLD), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(ForegroundColorSpan(activeColor), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                label.setSpan(RelativeSizeSpan(1.05f), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            textLang.mainText.text = label
+            val cnEnLang = lang as? CnEnKeyView ?: return
+            cnEnLang.isChinese = Shuangpin18KeyHelper.isChineseInputMethod(ime)
         }
     }
 

@@ -43,13 +43,6 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
 
     val keyRippleEffect = switch(R.string.key_ripple_effect, "key_ripple_effect", true)
 
-    val keyboardBlur = switch(
-        R.string.keyboard_blur,
-        "keyboard_blur",
-        true,
-        enableUiOn = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
-    )
-
     val keyHorizontalMargin: ManagedPreference.PInt
     val keyHorizontalMarginLandscape: ManagedPreference.PInt
 
