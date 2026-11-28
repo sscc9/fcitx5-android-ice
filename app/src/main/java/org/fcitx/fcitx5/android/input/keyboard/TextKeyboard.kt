@@ -83,8 +83,8 @@ class TextKeyboard(
          * [符 15%] [123 11.5%] [， 10%] [Space 27%] [。 10%] [中/英 11.5%] [Return 15%]
          */
         val ModernCnBottomRow: List<KeyDef> = listOf(
-            TextPickerSwitchKey("符", PickerWindow.Key.Symbol, 0.15f, KeyDef.Appearance.Variant.Alternative),
-            LayoutSwitchKey("123", NumberKeyboard.Name, 0.115f, KeyDef.Appearance.Variant.Alternative),
+            TextPickerSwitchKey("符", PickerWindow.Key.Symbol, 0.15f, KeyDef.Appearance.Variant.Alternative, textSize = 16.5f),
+            LayoutSwitchKey("123", NumberKeyboard.Name, 0.115f, KeyDef.Appearance.Variant.Alternative, textStyle = android.graphics.Typeface.NORMAL),
             ModernCommaKey(0.10f, KeyDef.Appearance.Variant.Normal),
             SpaceKey(),
             SymbolKey(".", 0.10f, KeyDef.Appearance.Variant.Normal),
