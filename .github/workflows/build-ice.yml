@@ -1,0 +1,173 @@
+name: Build Fcitx5 Ice APK
+
+on:
+  push:
+    tags:
+      - 'v*-ice*'
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: 'Target ABI (arm64-v8a, armeabi-v7a, x86_64, or all)'
+        required: true
+        default: 'arm64-v8a'
+        type: choice
+        options:
+          - arm64-v8a
+          - armeabi-v7a
+          - x86_64
+          - all
+      version_name:
+        description: 'Version name override (leave empty to auto-detect)'
+        required: false
+        default: ''
+        type: string
+      publish_release:
+        description: 'Create/update a GitHub Release when running manually (uses tag v<version_name>)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      - name: Initialize required core submodules
+        run: |
+          git submodule update --init --recursive --depth 1 \
+            lib/fcitx5/src/main/cpp/fcitx5 \
+            lib/fcitx5/src/main/cpp/prebuilt \
+            lib/fcitx5-lua/src/main/cpp/fcitx5-lua \
+            lib/libime/src/main/cpp/libime \
+            lib/fcitx5-chinese-addons/src/main/cpp/fcitx5-chinese-addons
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y extra-cmake-modules gettext libime-bin
+
+      - name: Build Rime Ice (雾凇拼音) dictionary
+        run: |
+          git clone --depth 1 https://github.com/iDvel/rime-ice.git ../rime-ice
+          python3 scripts/build_rime_ice_dict.py ../rime-ice
+          ls -lh app/src/main/assets/usr/share/fcitx5/pinyin/dictionaries/rime-ice.dict
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: |
+            platforms;android-36
+            build-tools;36.1.0
+            ndk;28.0.13004108
+            cmake;3.31.6
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Resolve build metadata and signing config
+        id: meta
+        env:
+          HAS_SECRET_KEY: ${{ secrets.SIGN_KEY_BASE64 != '' }}
+          INPUT_ABI: ${{ inputs.abi }}
+          INPUT_VERSION: ${{ inputs.version_name }}
+        run: |
+          ABI="${INPUT_ABI:-arm64-v8a}"
+          if [ "$ABI" = "all" ]; then
+            BUILD_ABI_VAL="armeabi-v7a,arm64-v8a,x86,x86_64"
+          else
+            BUILD_ABI_VAL="$ABI"
+          fi
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            SHORT_SHA="${GITHUB_SHA::7}"
+            VERSION="0.1.3-ice-${SHORT_SHA}"
+          fi
+
+          echo "abi=${ABI}" >> "$GITHUB_OUTPUT"
+          echo "build_abi=${BUILD_ABI_VAL}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [ "$HAS_SECRET_KEY" = "true" ]; then
+            echo "signing_mode=secret" >> "$GITHUB_OUTPUT"
+          else
+            echo "signing_mode=adhoc" >> "$GITHUB_OUTPUT"
+            KEYSTORE_PATH="${RUNNER_TEMP}/adhoc-ice.jks"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "fcitx5ice" \
+              -keypass "fcitx5ice" \
+              -alias "fcitx5-ice" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Fcitx5 Ice CI, OU=Dev, O=sscc9, L=Local, S=Local, C=CN"
+            echo "adhoc_keystore=${KEYSTORE_PATH}" >> "$GITHUB_OUTPUT"
+            echo "::warning::SIGN_KEY_BASE64 secret is not configured; signed APK with a temporary ad-hoc keystore. Configure SIGN_KEY_BASE64, SIGN_KEY_PWD, and SIGN_KEY_ALIAS in repository secrets for consistent upgrade signing."
+          fi
+
+      - name: Build Release APK
+        env:
+          BUILD_ABI: ${{ steps.meta.outputs.build_abi }}
+          BUILD_VERSION_NAME: ${{ steps.meta.outputs.version }}
+          SIGN_KEY_BASE64: ${{ secrets.SIGN_KEY_BASE64 }}
+          SIGN_KEY_FILE: ${{ steps.meta.outputs.adhoc_keystore }}
+          SIGN_KEY_PWD: ${{ secrets.SIGN_KEY_PWD || 'fcitx5ice' }}
+          SIGN_KEY_ALIAS: ${{ secrets.SIGN_KEY_ALIAS || 'fcitx5-ice' }}
+        run: |
+          ./gradlew :app:assembleRelease
+
+      - name: Collect APKs and SHA-256 checksums
+        id: collect
+        run: |
+          mkdir -p release-artifacts
+          cp app/build/outputs/apk/release/*.apk release-artifacts/
+          cd release-artifacts
+          sha256sum *.apk | tee SHA256SUMS.txt
+          ls -lh
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: fcitx5-android-ice-${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.abi }}
+          path: release-artifacts/
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' || inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          SIGNING_MODE: ${{ steps.meta.outputs.signing_mode }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v${VERSION}"
+          fi
+
+          NOTES="小企鹅输入法·雾凇版 \`${TAG}\` 自动构建产物（内置最新雾凇拼音词库）。"
+          if [ "$SIGNING_MODE" = "adhoc" ]; then
+            NOTES=$(printf '%s\n\n> 注意：本包使用临时签名构建。如需覆盖升级，请在仓库 Secrets 中配置 `SIGN_KEY_BASE64`、`SIGN_KEY_PWD`、`SIGN_KEY_ALIAS`。' "$NOTES")
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --title "${TAG} 小企鹅输入法·雾凇版" \
+              --notes "$NOTES"
+          fi
