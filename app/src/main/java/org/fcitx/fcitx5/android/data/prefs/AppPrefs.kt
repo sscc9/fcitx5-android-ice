@@ -40,6 +40,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val savedCorrectionLayout = string("saved_correction_layout", "Qwerty")
         val managedCustomSpDat = bool("managed_custom_sp_dat", false)
         val offlineSmartDefaultsApplied = bool("offline_smart_defaults_applied", false)
+        val hideImeInfoPopupApplied = bool("hide_ime_info_popup_applied", false)
     }
 
     inner class Advanced : ManagedPreferenceCategory(R.string.advanced, sharedPreferences) {

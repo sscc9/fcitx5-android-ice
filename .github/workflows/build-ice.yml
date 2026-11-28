@@ -98,9 +98,13 @@ jobs:
             VERSION="0.1.3-ice-${SHORT_SHA}"
           fi
 
+          COMMIT_COUNT=$(git rev-list --count HEAD)
+          VERSION_CODE=$(( COMMIT_COUNT * 10 + 2 ))
+
           echo "abi=${ABI}" >> "$GITHUB_OUTPUT"
           echo "build_abi=${BUILD_ABI_VAL}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
           if [ "$HAS_SECRET_KEY" = "true" ]; then
             echo "signing_mode=secret" >> "$GITHUB_OUTPUT"
@@ -122,6 +126,7 @@ jobs:
         env:
           BUILD_ABI: ${{ steps.meta.outputs.build_abi }}
           BUILD_VERSION_NAME: ${{ steps.meta.outputs.version }}
+          BUILD_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
           SIGN_KEY_BASE64: ${{ secrets.SIGN_KEY_BASE64 }}
           SIGN_KEY_FILE: ${{ steps.meta.outputs.adhoc_keystore }}
           SIGN_KEY_PWD: ${{ secrets.SIGN_KEY_PWD || 'fcitx5ice' }}

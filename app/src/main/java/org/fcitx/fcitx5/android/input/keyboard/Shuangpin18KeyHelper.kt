@@ -255,27 +255,45 @@ object Shuangpin18KeyHelper {
 
     suspend fun applyOfflineSmartDefaults(fcitx: FcitxAPI) {
         val internal = AppPrefs.getInstance().internal
-        if (internal.offlineSmartDefaultsApplied.getValue()) return
-        try {
-            val raw = fcitx.getImConfig("shuangpin")
-            val cfg = raw.findByName("cfg") ?: return
-            var changed = false
-            val nbestNode = cfg.findByName("Number of sentence")
-            if (nbestNode != null && nbestNode.value == "2") {
-                nbestNode.value = "3"
-                changed = true
+        if (!internal.offlineSmartDefaultsApplied.getValue()) {
+            try {
+                val raw = fcitx.getImConfig("shuangpin")
+                val cfg = raw.findByName("cfg")
+                if (cfg != null) {
+                    var changed = false
+                    val nbestNode = cfg.findByName("Number of sentence")
+                    if (nbestNode != null && nbestNode.value == "2") {
+                        nbestNode.value = "3"
+                        changed = true
+                    }
+                    val wordLimitNode = cfg.findByName("WordCandidateLimit")
+                    if (wordLimitNode != null && wordLimitNode.value == "15") {
+                        wordLimitNode.value = "20"
+                        changed = true
+                    }
+                    if (changed) {
+                        fcitx.setImConfig("shuangpin", cfg)
+                    }
+                    internal.offlineSmartDefaultsApplied.setValue(true)
+                }
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to apply offline smart defaults")
             }
-            val wordLimitNode = cfg.findByName("WordCandidateLimit")
-            if (wordLimitNode != null && wordLimitNode.value == "15") {
-                wordLimitNode.value = "20"
-                changed = true
+        }
+        if (!internal.hideImeInfoPopupApplied.getValue()) {
+            try {
+                val raw = fcitx.getGlobalConfig()
+                val cfg = raw.findByName("cfg")
+                if (cfg != null) {
+                    val behavior = cfg.getOrCreate("Behavior")
+                    behavior.getOrCreate("ShowInputMethodInformation").value = "False"
+                    behavior.getOrCreate("showInputMethodInformationWhenFocusIn").value = "False"
+                    fcitx.setGlobalConfig(cfg)
+                    internal.hideImeInfoPopupApplied.setValue(true)
+                }
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to hide input method switch popup")
             }
-            if (changed) {
-                fcitx.setImConfig("shuangpin", cfg)
-            }
-            internal.offlineSmartDefaultsApplied.setValue(true)
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to apply offline smart defaults")
         }
     }
 
