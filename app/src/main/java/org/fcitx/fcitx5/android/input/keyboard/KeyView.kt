@@ -496,20 +496,20 @@ class CnEnKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.CnEn) :
     private val badgeView = object : View(ctx) {
         private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            textSize = dp(14.5f)
-            typeface = Typeface.DEFAULT_BOLD
+            textSize = dp(13.2f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             color = theme.keyTextColor
         }
         private val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            textSize = dp(11.5f)
+            textSize = dp(11.4f)
             typeface = Typeface.DEFAULT
-            color = theme.altKeyTextColor.alpha(0.45f)
+            color = theme.altKeyTextColor.alpha(0.42f)
         }
         private val slashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = dp(1.1f)
+            strokeWidth = dp(1.0f)
             strokeCap = Paint.Cap.ROUND
-            color = theme.altKeyTextColor.alpha(0.32f)
+            color = theme.altKeyTextColor.alpha(0.30f)
         }
 
         private fun drawCenteredChar(canvas: Canvas, ch: String, x: Float, y: Float, paint: Paint) {
@@ -521,13 +521,13 @@ class CnEnKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.CnEn) :
         override fun onDraw(canvas: Canvas) {
             val cx = width / 2f
             val cy = height / 2f
-            val dx = dp(7.0f)
-            val dy = dp(5.0f)
+            val dx = dp(6.4f)
+            val dy = dp(4.6f)
 
             // Diagonal slash in center
             canvas.drawLine(
-                cx + dp(3.8f), cy - dp(6.2f),
-                cx - dp(3.8f), cy + dp(6.2f),
+                cx + dp(3.4f), cy - dp(5.6f),
+                cx - dp(3.4f), cy + dp(5.6f),
                 slashPaint
             )
 
