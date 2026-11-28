@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name_release">Fcitx5</string>
-    <string name="app_name_debug">Fcitx5 (Debug)</string>
+    <string name="app_name_release">Fcitx5 Ice</string>
+    <string name="app_name_debug">Fcitx5 Ice (Debug)</string>
     <string name="save">Save</string>
     <string name="input_methods">Input Methods</string>
     <string name="add_input_method">Add Input Method</string>
@@ -120,9 +120,14 @@
     <string name="navbar_bkg_color_only">Follow keyboard color</string>
     <string name="navbar_bkg_full">Keyboard background image</string>
     <string name="punctuation_position">Punctuation position</string>
+    <string name="punctuation_pos_top">Top (Portrait only)</string>
     <string name="punctuation_pos_bottom">Bottom (Portrait only)</string>
     <string name="punctuation_pos_top_right">Top Right</string>
     <string name="punctuation_pos_none">None</string>
+    <string name="keyboard_blur">Translucent keyboard blur (Android 12+)</string>
+    <string name="bottom_row_layout">Bottom row layout</string>
+    <string name="bottom_row_layout_modern_cn">Modern Chinese (符 | 123 | , | Space | 。 | 中/英)</string>
+    <string name="bottom_row_layout_classic">Classic (?123 | , | 🌐 | Space | 。)</string>
     <string name="expand_toolbar_by_default">Expand toolbar by default</string>
     <string name="popup_on_key_press">Popup on key press</string>
     <string name="disable_animation">Disable animation</string>

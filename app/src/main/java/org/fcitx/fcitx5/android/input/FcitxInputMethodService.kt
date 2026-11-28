@@ -143,6 +143,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private val recreateInputViewPrefs: Array<ManagedPreference<*>> = arrayOf(
         prefs.keyboard.expandKeypressArea,
+        prefs.keyboard.bottomRowLayout,
         prefs.advanced.disableAnimation,
         prefs.advanced.ignoreSystemWindowInsets,
     )
@@ -226,7 +227,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         super.onCreate()
         decorView = window.window!!.decorView
         contentView = decorView.findViewById(android.R.id.content)
-        lastKnownConfig = resources.configuration
+        lastKnownConfig = Configuration(resources.configuration)
     }
 
     private fun handleFcitxEvent(event: FcitxEvent<*>) {
@@ -536,6 +537,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         postFcitxJob { reset() }
+        // Sync theme directly from InputMethodService configuration as well,
+        // since Android 17 / OEM ROMs (e.g. OriginOS 7) may deliver uiMode updates
+        // to the IME service without reliably notifying Application.onConfigurationChanged.
+        ThemeManager.onSystemPlatteChange(newConfig, this)
         /**
          * skip keyboard|keyboardHidden changes, because we have [inputDeviceMgr]
          * skip uiMode (system light/dark mode) changes, because we have [onThemeChangeListener]
@@ -557,11 +562,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (diff and f != diff) {
             super.onConfigurationChanged(newConfig)
         }
-        lastKnownConfig = newConfig
+        lastKnownConfig = Configuration(newConfig)
     }
 
     override fun onWindowShown() {
         super.onWindowShown()
+        ThemeManager.syncSystemDarkMode(this, resources.configuration)
         highlightColor =
             styledColorOrDefault(android.R.attr.colorAccent, DefaultHighlightColor).alpha(0.4f)
         InputFeedbacks.syncSystemPrefs()
@@ -757,6 +763,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         Timber.d("onStartInputView: restarting=$restarting")
+        ThemeManager.syncSystemDarkMode(this, resources.configuration)
         postFcitxJob {
             focus(true)
         }

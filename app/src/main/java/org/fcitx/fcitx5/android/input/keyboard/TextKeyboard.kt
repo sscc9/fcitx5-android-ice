@@ -6,6 +6,12 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Typeface
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import androidx.annotation.Keep
 import androidx.core.view.allViews
@@ -16,21 +22,23 @@ import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.PopupAction
+import org.fcitx.fcitx5.android.utils.alpha
 import splitties.views.imageResource
 
 @SuppressLint("ViewConstructor")
 class TextKeyboard(
     context: Context,
     theme: Theme
-) : BaseKeyboard(context, theme, Layout) {
+) : BaseKeyboard(context, theme, currentLayout()) {
 
     enum class CapsState { None, Once, Lock }
 
     companion object {
         const val Name = "Text"
 
-        val Layout: List<List<KeyDef>> = listOf(
+        private val TopThreeRows: List<List<KeyDef>> = listOf(
             listOf(
                 AlphabetKey("Q", "1"),
                 AlphabetKey("W", "2"),
@@ -64,22 +72,48 @@ class TextKeyboard(
                 AlphabetKey("N", "~"),
                 AlphabetKey("M", "\\"),
                 BackspaceKey()
-            ),
-            listOf(
-                LayoutSwitchKey("?123", ""),
-                CommaKey(0.1f, KeyDef.Appearance.Variant.Alternative),
-                LanguageKey(),
-                SpaceKey(),
-                SymbolKey(".", 0.1f, KeyDef.Appearance.Variant.Alternative),
-                ReturnKey()
             )
         )
+
+        val ClassicBottomRow: List<KeyDef> = listOf(
+            LayoutSwitchKey("?123", ""),
+            CommaKey(0.1f, KeyDef.Appearance.Variant.Alternative),
+            LanguageKey(),
+            SpaceKey(),
+            SymbolKey(".", 0.1f, KeyDef.Appearance.Variant.Alternative),
+            ReturnKey()
+        )
+
+        /**
+         * Ergonomic 7-key Chinese bottom row:
+         * [符] [123] [,] [   Space   ] [。] [中/英] [Return]
+         * Places comma and period directly adjacent to Space, and 123 inward for easier thumb reach.
+         */
+        val ModernCnBottomRow: List<KeyDef> = listOf(
+            TextPickerSwitchKey("符", PickerWindow.Key.Symbol, 0.115f, KeyDef.Appearance.Variant.Alternative),
+            LayoutSwitchKey("123", NumberKeyboard.Name, 0.115f, KeyDef.Appearance.Variant.Alternative),
+            ModernCommaKey(0.095f, KeyDef.Appearance.Variant.Normal),
+            SpaceKey(),
+            SymbolKey(".", 0.095f, KeyDef.Appearance.Variant.Normal),
+            CnEnLanguageKey(0.125f, KeyDef.Appearance.Variant.Alternative),
+            ReturnKey(0.15f)
+        )
+
+        val Layout: List<List<KeyDef>> = TopThreeRows + listOf(ModernCnBottomRow)
+
+        fun currentLayout(): List<List<KeyDef>> {
+            val bottom = when (AppPrefs.getInstance().keyboard.bottomRowLayout.getValue()) {
+                BottomRowLayout.ModernCn -> ModernCnBottomRow
+                BottomRowLayout.Classic -> ClassicBottomRow
+            }
+            return TopThreeRows + listOf(bottom)
+        }
     }
 
     val caps: ImageKeyView by lazy { findViewById(R.id.button_caps) }
     val backspace: ImageKeyView by lazy { findViewById(R.id.button_backspace) }
     val quickphrase: ImageKeyView by lazy { findViewById(R.id.button_quickphrase) }
-    val lang: ImageKeyView by lazy { findViewById(R.id.button_lang) }
+    val lang: KeyView by lazy { findViewById(R.id.button_lang) }
     val space: TextKeyView by lazy { findViewById(R.id.button_space) }
     val `return`: ImageKeyView by lazy { findViewById(R.id.button_return) }
 
@@ -95,6 +129,7 @@ class TextKeyboard(
     init {
         updateLangSwitchKey(showLangSwitchKey.getValue())
         showLangSwitchKey.registerOnChangeListener(showLangSwitchKeyListener)
+        space.mainText.setTextColor(theme.altKeyTextColor.alpha(0.75f))
     }
 
     private val textKeys: List<TextKeyView> by lazy {
@@ -169,9 +204,36 @@ class TextKeyboard(
             append(ime.displayName)
             ime.subMode.run { label.ifEmpty { name.ifEmpty { null } } }?.let { append(" ($it)") }
         }
+        updateCnEnLangLabel(ime)
         if (capsState != CapsState.None) {
             switchCapsState()
         }
+    }
+
+    private fun updateCnEnLangLabel(ime: InputMethodEntry) {
+        val textLang = lang as? TextKeyView ?: return
+        val isChinese = ime.languageCode.startsWith("zh", ignoreCase = true) ||
+                ime.uniqueName.contains("pinyin", ignoreCase = true) ||
+                ime.uniqueName.contains("shuangpin", ignoreCase = true) ||
+                ime.uniqueName.contains("wubi", ignoreCase = true) ||
+                ime.uniqueName.contains("rime", ignoreCase = true)
+        val label = SpannableString("中/英")
+        val activeColor = theme.keyTextColor
+        val mutedColor = theme.altKeyTextColor.alpha(0.55f)
+        if (isChinese) {
+            label.setSpan(StyleSpan(Typeface.BOLD), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(activeColor), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(RelativeSizeSpan(1.05f), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(mutedColor), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(RelativeSizeSpan(0.85f), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        } else {
+            label.setSpan(ForegroundColorSpan(mutedColor), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(RelativeSizeSpan(0.85f), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(StyleSpan(Typeface.BOLD), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(ForegroundColorSpan(activeColor), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            label.setSpan(RelativeSizeSpan(1.05f), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        textLang.mainText.text = label
     }
 
     private fun transformPopupPreview(c: String): String {
@@ -251,7 +313,7 @@ class TextKeyboard(
             } else {
                 it.def as KeyDef.Appearance.Text
                 it.mainText.text = it.def.displayText.let { str ->
-                    if (str[0].run { isLetter() || isWhitespace() }) return@forEach
+                    if (str.length != 1 || str[0].run { isLetterOrDigit() || isWhitespace() }) return@forEach
                     transformPunctuation(str)
                 }
             }

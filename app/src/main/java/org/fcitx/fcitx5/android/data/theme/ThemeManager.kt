@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.theme
 
+import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.Keep
@@ -15,7 +16,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.ThemeManager.activeTheme
 import org.fcitx.fcitx5.android.utils.WeakHashSet
 import org.fcitx.fcitx5.android.utils.appContext
-import org.fcitx.fcitx5.android.utils.isDarkMode
+import org.fcitx.fcitx5.android.utils.resolveSystemDarkMode
 
 object ThemeManager {
 
@@ -24,6 +25,10 @@ object ThemeManager {
     }
 
     val BuiltinThemes = listOf(
+        ThemePreset.OriginLight,
+        ThemePreset.OriginDark,
+        ThemePreset.FrostedLight,
+        ThemePreset.FrostedDark,
         ThemePreset.MaterialLight,
         ThemePreset.MaterialDark,
         ThemePreset.PixelLight,
@@ -35,14 +40,16 @@ object ThemeManager {
         ThemePreset.AMOLEDBlack,
     )
 
-    val DefaultTheme = ThemePreset.PixelDark
+    val DefaultTheme = ThemePreset.OriginDark
 
     private var monetThemes = listOf(ThemeMonet.getLight(), ThemeMonet.getDark())
 
     private val customThemes: MutableList<Theme.Custom> = ThemeFilesManager.listThemes()
 
     fun getTheme(name: String) =
-        customThemes.find { it.name == name } ?: BuiltinThemes.find { it.name == name }
+        customThemes.find { it.name == name }
+            ?: monetThemes.find { it.name == name }
+            ?: BuiltinThemes.find { it.name == name }
 
     fun getAllThemes() = customThemes + monetThemes + BuiltinThemes
 
@@ -131,18 +138,32 @@ object ThemeManager {
     }
 
     fun init(configuration: Configuration) {
-        isDarkMode = configuration.isDarkMode()
+        isDarkMode = resolveSystemDarkMode(appContext, configuration)
         // fire all `OnThemeChangedListener`s on theme preferences change
         prefs.registerOnChangeListener(onThemePrefsChange)
         _activeTheme = evaluateActiveTheme()
     }
 
-    fun onSystemPlatteChange(newConfig: Configuration) {
-        isDarkMode = newConfig.isDarkMode()
+    fun onSystemPlatteChange(newConfig: Configuration, context: Context = appContext) {
+        isDarkMode = resolveSystemDarkMode(context, newConfig)
         monetThemes = listOf(ThemeMonet.getLight(), ThemeMonet.getDark())
         // `ManagedThemePreference` finds a theme with same name in `getAllThemes()`
         // thus `evaluateActiveTheme()` should be called after updating `monetThemes`
         activeTheme = evaluateActiveTheme()
+    }
+
+    /**
+     * Re-evaluates system dark mode on demand (e.g. when the IME window is shown on Android 17 / OriginOS 7).
+     * Does nothing if the resolved dark mode state and active theme have not changed.
+     */
+    fun syncSystemDarkMode(context: Context, config: Configuration? = null) {
+        if (!prefs.followSystemDayNightTheme.getValue()) return
+        val currentDark = resolveSystemDarkMode(context, config)
+        if (currentDark != isDarkMode) {
+            isDarkMode = currentDark
+            monetThemes = listOf(ThemeMonet.getLight(), ThemeMonet.getDark())
+            activeTheme = evaluateActiveTheme()
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.N)

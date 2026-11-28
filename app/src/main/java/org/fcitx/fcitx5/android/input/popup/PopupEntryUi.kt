@@ -33,11 +33,12 @@ class PopupEntryUi(override val ctx: Context, theme: Theme, keyHeight: Int, radi
 
     override val root = constraintLayout {
         background = GradientDrawable().apply {
-            cornerRadius = radius
+            cornerRadius = maxOf(radius, dp(10f))
             setColor(theme.popupBackgroundColor)
+            setStroke(dp(1) / 2, theme.dividerColor)
         }
         outlineProvider = ViewOutlineProvider.BACKGROUND
-        elevation = dp(2f)
+        elevation = dp(5f)
         add(textView, lParams(matchParent, keyHeight) {
             topOfParent()
             centerHorizontally()

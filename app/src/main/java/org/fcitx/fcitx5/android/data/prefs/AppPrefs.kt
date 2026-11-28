@@ -184,6 +184,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "lang_switch_key_behavior",
             LangSwitchBehavior.Enumerate
         ) { showLangSwitchKey.getValue() }
+        val bottomRowLayout = enumList(
+            R.string.bottom_row_layout,
+            "bottom_row_layout",
+            org.fcitx.fcitx5.android.input.keyboard.BottomRowLayout.ModernCn
+        )
 
         val keyboardHeightPercent: ManagedPreference.PInt
         val keyboardHeightPercentLandscape: ManagedPreference.PInt
@@ -213,7 +218,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 R.string.keyboard_side_padding,
                 R.string.portrait,
                 "keyboard_side_padding",
-                0,
+                2,
                 R.string.landscape,
                 "keyboard_side_padding_landscape",
                 0,

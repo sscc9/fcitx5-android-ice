@@ -192,6 +192,43 @@ class CommaKey(
     )
 )
 
+class ModernCommaKey(
+    percentWidth: Float = 0.095f,
+    variant: Variant = Variant.Normal,
+) : KeyDef(
+    Appearance.Text(
+        displayText = ",",
+        textSize = 23f,
+        percentWidth = percentWidth,
+        variant = variant
+    ),
+    setOf(
+        Behavior.Press(KeyAction.FcitxKeyAction(","))
+    ),
+    arrayOf(
+        Popup.Preview(","),
+        Popup.Menu(
+            arrayOf(
+                Popup.Menu.Item(
+                    "Emoji",
+                    R.drawable.ic_baseline_tag_faces_24,
+                    KeyAction.PickerSwitchAction()
+                ),
+                Popup.Menu.Item(
+                    "QuickPhrase",
+                    R.drawable.ic_baseline_format_quote_24,
+                    KeyAction.QuickPhraseAction
+                ),
+                Popup.Menu.Item(
+                    "Unicode",
+                    R.drawable.ic_logo_unicode,
+                    KeyAction.UnicodeAction
+                )
+            )
+        )
+    )
+)
+
 class LanguageKey : KeyDef(
     Appearance.Image(
         src = R.drawable.ic_baseline_language_24,
@@ -204,10 +241,27 @@ class LanguageKey : KeyDef(
     )
 )
 
+class CnEnLanguageKey(
+    percentWidth: Float = 0.125f,
+    variant: Variant = Variant.Alternative
+) : KeyDef(
+    Appearance.Text(
+        displayText = "中/英",
+        textSize = 14f,
+        percentWidth = percentWidth,
+        variant = variant,
+        viewId = R.id.button_lang
+    ),
+    setOf(
+        Behavior.Press(KeyAction.LangSwitchAction),
+        Behavior.LongPress(KeyAction.ShowInputMethodPickerAction)
+    )
+)
+
 class SpaceKey : KeyDef(
     Appearance.Text(
         displayText = " ",
-        textSize = 13f,
+        textSize = 12f,
         percentWidth = 0f,
         border = Border.Special,
         viewId = R.id.button_space,

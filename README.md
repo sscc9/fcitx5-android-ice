@@ -1,3 +1,14 @@
+# fcitx5-android-ice (小企鹅输入法·雾凇版)
+
+基于 [fcitx5-android](https://github.com/fcitx5-android/fcitx5-android) 的定制增强版（独立包名 `org.fcitx.fcitx5.android.ice`，可与官方版并存安装）：
+
+- **修复 Android 17 / OriginOS 7 跟随系统夜间模式失效**：综合读取 `UiModeManager`、`Resources.getSystem().configuration` 与服务/窗口配置，并在 `onConfigurationChanged`、`onStartInputView`、`onWindowShown` 与 `MainActivity.onResume` 实时同步深浅色主题。
+- **内置雾凇拼音（Rime Ice）大词库**：内置从 [iDvel/rime-ice](https://github.com/iDvel/rime-ice) 编译的 `rime-ice.dict`（89.1 万词条），原生拼音与小鹤双拼开箱即用，可通过 `scripts/build_rime_ice_dict.py` 一键更新词库。
+- **人体工学 7 键中文底行布局**：默认采用 `符 | 123 | ， | 空格 | 。 | 中/英 | 回车` 排布（逗号、句号紧贴空格，`123` 内移更易触达，动态高亮「中/英」），支持在「虚拟键盘 → 底行按键布局」中切回原版。
+- **现代化视觉与毛玻璃效果**：新增 `OriginLight` / `OriginDark` 与 `FrostedLight` / `FrostedDark` 主题预设，支持 Android 12+ 原生窗口背景模糊、8dp 圆角卡片按键、顶部居中副标点提示与精致按键弹窗。
+
+---
+
 # fcitx5-android
 
 [Fcitx5](https://github.com/fcitx/fcitx5) input method framework and engines ported to Android.

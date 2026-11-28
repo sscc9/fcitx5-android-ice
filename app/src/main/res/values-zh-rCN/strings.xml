@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name_release">小企鹅输入法</string>
-    <string name="app_name_debug">小企鹅输入法 (调试)</string>
+    <string name="app_name_release">小企鹅输入法·雾凇版</string>
+    <string name="app_name_debug">小企鹅输入法·雾凇版 (调试)</string>
     <string name="save">保存</string>
     <string name="input_methods">输入法</string>
     <string name="add_input_method">添加输入法</string>
@@ -120,9 +120,14 @@
     <string name="navbar_bkg_color_only">跟随键盘背景色</string>
     <string name="navbar_bkg_full">键盘背景图片</string>
     <string name="punctuation_position">标点位置</string>
+    <string name="punctuation_pos_top">顶部居中（仿现代布局）</string>
     <string name="punctuation_pos_bottom">底部（仅限竖屏）</string>
     <string name="punctuation_pos_top_right">右上</string>
     <string name="punctuation_pos_none">无</string>
+    <string name="keyboard_blur">毛玻璃背景模糊（需搭配通透主题）</string>
+    <string name="bottom_row_layout">底行按键布局</string>
+    <string name="bottom_row_layout_modern_cn">现代中文布局（符 | 123 | ， | 空格 | 。 | 中/英）</string>
+    <string name="bottom_row_layout_classic">原版经典布局（?123 | ， | 🌐 | 空格 | 。）</string>
     <string name="expand_toolbar_by_default">默认展开工具栏</string>
     <string name="popup_on_key_press">按键时弹出显示字符</string>
     <string name="disable_animation">禁用动画</string>

@@ -77,6 +77,11 @@ class MainActivity : AppCompatActivity() {
         checkNotificationPermission()
     }
 
+    override fun onResume() {
+        super.onResume()
+        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this, resources.configuration)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         processIntent(intent)
