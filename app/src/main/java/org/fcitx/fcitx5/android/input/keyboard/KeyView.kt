@@ -497,7 +497,7 @@ class CnEnKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.CnEn) :
         private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             textSize = dp(13.5f)
-            typeface = Typeface.DEFAULT
+            typeface = Typeface.DEFAULT_BOLD
             color = theme.altKeyTextColor
         }
         private val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

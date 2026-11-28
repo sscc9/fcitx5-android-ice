@@ -367,8 +367,8 @@ class TextPickerSwitchKey(
     percentWidth: Float = 0.1f,
     variant: Variant = Variant.AltForeground,
     viewId: Int = -1,
-    textSize: Float = 17f,
-    textStyle: Int = Typeface.NORMAL,
+    textSize: Float = 16f,
+    textStyle: Int = Typeface.BOLD,
 ) : KeyDef(
     Appearance.Text(
         displayText = text,
