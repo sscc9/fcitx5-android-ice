@@ -10,11 +10,9 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -44,33 +42,41 @@ abstract class PaddingPreferenceFragment : MyPreferenceFragment() {
         setDivider(null)
         setDividerHeight(0)
         val hPad = requireContext().dp(16)
-        listView.setPadding(hPad, requireContext().dp(4), hPad, requireContext().dp(24))
+        listView.setPadding(hPad, requireContext().dp(2), hPad, requireContext().dp(24))
         listView.applyNavBarInsetsBottomPadding()
     }
 
     @SuppressLint("RestrictedApi")
     override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> {
-        return ModernPreferenceGroupAdapter(preferenceScreen)
+        return ExpressivePreferenceGroupAdapter(preferenceScreen)
     }
 
+    /**
+     * Material 3 Expressive segmented card adapter:
+     * - No faint 1px hairline dividers.
+     * - Each item in a group is a distinct rounded surface separated by a crisp 2.5dp canvas gap:
+     *   outer corners 24dp, inner corners 4dp.
+     * - Section headers align flush with card left edge in accent medium typography.
+     * - Icons sit inside expressive tonal rounded-square badges.
+     */
     @SuppressLint("RestrictedApi")
-    private class ModernPreferenceGroupAdapter(
+    private class ExpressivePreferenceGroupAdapter(
         preferenceScreen: PreferenceScreen
     ) : PreferenceGroupAdapter(preferenceScreen) {
 
-        private fun buildCardBackground(
+        private fun buildExpressiveCardBackground(
             ctx: Context,
             isFirst: Boolean,
             isLast: Boolean
         ): RippleDrawable {
-            val r = ctx.dp(16f)
-            val topR = if (isFirst) r else 0f
-            val botR = if (isLast) r else 0f
+            val outer = ctx.dp(24f)
+            val inner = ctx.dp(4f)
+            val topR = if (isFirst) outer else inner
+            val botR = if (isLast) outer else inner
             val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
 
             val surfaceColor = ContextCompat.getColor(ctx, R.color.ice_card_surface)
             val rippleColor = ContextCompat.getColor(ctx, R.color.ice_card_ripple)
-            val dividerColor = ContextCompat.getColor(ctx, R.color.ice_card_divider)
 
             val cardBg = GradientDrawable().apply {
                 setColor(surfaceColor)
@@ -80,22 +86,7 @@ abstract class PaddingPreferenceFragment : MyPreferenceFragment() {
                 setColor(Color.WHITE)
                 cornerRadii = radii
             }
-
-            val content = if (!isLast) {
-                val divider = GradientDrawable().apply {
-                    setColor(dividerColor)
-                }
-                LayerDrawable(arrayOf(cardBg, divider)).apply {
-                    setLayerGravity(1, Gravity.BOTTOM)
-                    setLayerHeight(1, 1)
-                    val inset = ctx.dp(16)
-                    setLayerInset(1, inset, 0, inset, 0)
-                }
-            } else {
-                cardBg
-            }
-
-            return RippleDrawable(ColorStateList.valueOf(rippleColor), content, mask)
+            return RippleDrawable(ColorStateList.valueOf(rippleColor), cardBg, mask)
         }
 
         override fun onBindViewHolder(holder: PreferenceViewHolder, position: Int) {
@@ -108,18 +99,26 @@ abstract class PaddingPreferenceFragment : MyPreferenceFragment() {
             val ctx = view.context
 
             if (pref is IceHeaderPreference) {
+                view.background = null
                 return
             }
 
             if (pref is PreferenceCategory) {
                 view.background = null
                 view.minimumHeight = 0
-                view.setPadding(ctx.dp(12), ctx.dp(16), ctx.dp(12), ctx.dp(8))
-                (view.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin = 0
+                view.setPadding(ctx.dp(8), ctx.dp(16), ctx.dp(8), ctx.dp(8))
+                (view.layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
+                    topMargin = 0
+                    bottomMargin = 0
+                }
+                // Collapse AndroidX PreferenceCategory's empty 56dp icon column so title aligns flush left
+                holder.findViewById(androidx.preference.R.id.icon_frame)?.visibility = View.GONE
                 (holder.findViewById(android.R.id.title) as? TextView)?.apply {
-                    setTextColor(ContextCompat.getColor(ctx, R.color.ice_text_secondary))
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.ice_accent))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setPadding(0, 0, 0, 0)
+                    (layoutParams as? ViewGroup.MarginLayoutParams)?.marginStart = 0
                 }
                 return
             }
@@ -129,26 +128,51 @@ abstract class PaddingPreferenceFragment : MyPreferenceFragment() {
             val isFirst = prev == null || prev is PreferenceCategory || prev is IceHeaderPreference
             val isLast = next == null || next is PreferenceCategory || next is IceHeaderPreference
 
-            view.background = buildCardBackground(ctx, isFirst, isLast)
-            view.minimumHeight = ctx.dp(56)
+            view.background = buildExpressiveCardBackground(ctx, isFirst, isLast)
+            view.minimumHeight = ctx.dp(62)
             view.setPadding(ctx.dp(16), ctx.dp(12), ctx.dp(16), ctx.dp(12))
-            (view.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin =
-                if (isLast) ctx.dp(8) else 0
+            (view.layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
+                topMargin = 0
+                // Crisp 2.5dp gap between items in same group; 10dp spacing after last item
+                bottomMargin = if (isLast) ctx.dp(10) else ctx.dp(3)
+            }
 
             (holder.findViewById(android.R.id.title) as? TextView)?.apply {
                 setTextColor(ContextCompat.getColor(ctx, R.color.ice_text_primary))
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
             (holder.findViewById(android.R.id.summary) as? TextView)?.apply {
                 setTextColor(ContextCompat.getColor(ctx, R.color.ice_text_secondary))
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             }
-            (holder.findViewById(android.R.id.icon) as? ImageView)?.apply {
-                if (drawable != null) {
+
+            val iconView = holder.findViewById(android.R.id.icon) as? ImageView
+            val iconFrame = holder.findViewById(androidx.preference.R.id.icon_frame)
+            if (iconView?.drawable != null) {
+                iconFrame?.apply {
+                    visibility = View.VISIBLE
+                    minimumWidth = 0
+                    setPadding(0, 0, ctx.dp(14), 0)
+                }
+                iconView.apply {
+                    val badgeSize = ctx.dp(38)
+                    val innerPad = ctx.dp(8)
+                    layoutParams = layoutParams.apply {
+                        width = badgeSize
+                        height = badgeSize
+                    }
+                    setPadding(innerPad, innerPad, innerPad, innerPad)
+                    background = GradientDrawable().apply {
+                        setColor(ContextCompat.getColor(ctx, R.color.ice_accent_soft))
+                        cornerRadius = ctx.dp(13f)
+                    }
                     imageTintList = ColorStateList.valueOf(
                         ContextCompat.getColor(ctx, R.color.ice_accent)
                     )
                 }
+            } else {
+                iconFrame?.visibility = View.GONE
             }
         }
     }

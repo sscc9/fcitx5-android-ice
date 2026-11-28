@@ -39,18 +39,18 @@ class IceHeaderPreference(context: Context) : Preference(context) {
         val card = holder.findViewById(R.id.ice_header_card) as? LinearLayout
         val cardShape = GradientDrawable().apply {
             setColor(surfaceColor)
-            cornerRadius = ctx.dp(20f)
+            cornerRadius = ctx.dp(24f)
         }
         val mask = GradientDrawable().apply {
             setColor(0xFFFFFFFF.toInt())
-            cornerRadius = ctx.dp(20f)
+            cornerRadius = ctx.dp(24f)
         }
         card?.background = RippleDrawable(ColorStateList.valueOf(rippleColor), cardShape, mask)
 
         val iconBg = holder.findViewById(R.id.ice_header_icon_bg) as? FrameLayout
         iconBg?.background = GradientDrawable().apply {
             setColor(accentSoftColor)
-            cornerRadius = ctx.dp(14f)
+            cornerRadius = ctx.dp(16f)
         }
         val icon = holder.findViewById(R.id.ice_header_icon) as? ImageView
         icon?.imageTintList = ColorStateList.valueOf(accentColor)
