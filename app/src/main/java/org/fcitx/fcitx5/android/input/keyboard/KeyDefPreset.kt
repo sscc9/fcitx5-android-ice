@@ -68,7 +68,7 @@ class DualAlphabetKey(
     val primaryChar: String,
     val punctuation: String,
     percentWidth: Float,
-    textSize: Float = 19.5f,
+    textSize: Float = 21f,
     popupLetters: Array<String>,
     variant: Variant = Variant.Normal,
 ) : KeyDef(

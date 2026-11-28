@@ -232,6 +232,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         prefs.candidates.registerOnChangeListener(recreateCandidatesViewListener)
         ThemeManager.addOnChangedListener(onThemeChangeListener)
         postFcitxJob {
+            Shuangpin18KeyHelper.applyOfflineSmartDefaults(this)
             Shuangpin18KeyHelper.syncEngineForLayout(
                 this,
                 prefs.keyboard.shuangpinKeyboardLayout.getValue()

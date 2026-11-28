@@ -253,6 +253,32 @@ object Shuangpin18KeyHelper {
         return File(baseDir, "config/pinyin/sp.dat")
     }
 
+    suspend fun applyOfflineSmartDefaults(fcitx: FcitxAPI) {
+        val internal = AppPrefs.getInstance().internal
+        if (internal.offlineSmartDefaultsApplied.getValue()) return
+        try {
+            val raw = fcitx.getImConfig("shuangpin")
+            val cfg = raw.findByName("cfg") ?: return
+            var changed = false
+            val nbestNode = cfg.findByName("Number of sentence")
+            if (nbestNode != null && nbestNode.value == "2") {
+                nbestNode.value = "3"
+                changed = true
+            }
+            val wordLimitNode = cfg.findByName("WordCandidateLimit")
+            if (wordLimitNode != null && wordLimitNode.value == "15") {
+                wordLimitNode.value = "20"
+                changed = true
+            }
+            if (changed) {
+                fcitx.setImConfig("shuangpin", cfg)
+            }
+            internal.offlineSmartDefaultsApplied.setValue(true)
+        } catch (e: Exception) {
+            Timber.w(e, "Failed to apply offline smart defaults")
+        }
+    }
+
     suspend fun syncEngineForLayout(fcitx: FcitxAPI, layout: ShuangpinKeyboardLayout) {
         try {
             val raw = fcitx.getImConfig("shuangpin")

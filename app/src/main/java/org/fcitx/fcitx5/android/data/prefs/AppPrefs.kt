@@ -39,6 +39,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val savedShuangpinProfile = string("saved_shuangpin_profile", "Xiaohe")
         val savedCorrectionLayout = string("saved_correction_layout", "Qwerty")
         val managedCustomSpDat = bool("managed_custom_sp_dat", false)
+        val offlineSmartDefaultsApplied = bool("offline_smart_defaults_applied", false)
     }
 
     inner class Advanced : ManagedPreferenceCategory(R.string.advanced, sharedPreferences) {

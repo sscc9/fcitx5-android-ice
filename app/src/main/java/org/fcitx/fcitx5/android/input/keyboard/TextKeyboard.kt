@@ -158,7 +158,6 @@ class TextKeyboard(
     }
 
     private var capsState: CapsState = CapsState.None
-    private var isChineseIme: Boolean = false
 
     private fun transformAlphabet(c: String): String {
         return when (capsState) {
@@ -168,7 +167,7 @@ class TextKeyboard(
     }
 
     private fun displayAlphabet(c: String): String {
-        return if (keepLettersUppercase || isChineseIme) c.uppercase() else transformAlphabet(c)
+        return if (keepLettersUppercase) c.uppercase() else transformAlphabet(c)
     }
 
     private var punctuationMapping: Map<String, String> = mapOf()
@@ -226,7 +225,6 @@ class TextKeyboard(
     }
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
-        isChineseIme = Shuangpin18KeyHelper.isChineseInputMethod(ime)
         space.mainText.text = buildString {
             append(ime.displayName)
             ime.subMode.run { label.ifEmpty { name.ifEmpty { null } } }?.let { append(" ($it)") }
@@ -234,8 +232,6 @@ class TextKeyboard(
         updateCnEnLangLabel(lang, theme, ime)
         if (capsState != CapsState.None) {
             switchCapsState()
-        } else {
-            updateAlphabetKeys()
         }
     }
 

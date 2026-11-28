@@ -79,6 +79,8 @@ class EighteenKeyKeyboard(
         updateLangSwitchKey(v)
     }
 
+    private val keepLettersUppercase by AppPrefs.getInstance().keyboard.keepLettersUppercase
+
     init {
         updateLangSwitchKey(showLangSwitchKey.getValue())
         showLangSwitchKey.registerOnChangeListener(showLangSwitchKeyListener)
@@ -91,6 +93,17 @@ class EighteenKeyKeyboard(
 
     private var capsState: TextKeyboard.CapsState = TextKeyboard.CapsState.None
     private var punctuationMapping: Map<String, String> = mapOf()
+
+    private fun transformAlphabet(c: String): String {
+        return when (capsState) {
+            TextKeyboard.CapsState.None -> c.lowercase()
+            else -> c.uppercase()
+        }
+    }
+
+    private fun displayAlphabet(c: String): String {
+        return if (keepLettersUppercase) c.uppercase() else transformAlphabet(c)
+    }
 
     private fun transformPunctuation(p: String) = punctuationMapping.getOrDefault(p, p)
 
@@ -133,6 +146,7 @@ class EighteenKeyKeyboard(
     override fun onAttach() {
         capsState = TextKeyboard.CapsState.None
         updateCapsButtonIcon()
+        updateAlphabetKeys()
     }
 
     override fun onReturnDrawableUpdate(returnDrawable: Int) {
@@ -160,13 +174,19 @@ class EighteenKeyKeyboard(
         val newAction = when (action) {
             is PopupAction.PreviewAction -> {
                 val c = action.content
-                if (c.length == 1 && !c[0].isLetter()) action.copy(content = transformPunctuation(c))
-                else action
+                when {
+                    c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
+                    c.length == 1 -> action.copy(content = transformPunctuation(c))
+                    else -> action
+                }
             }
             is PopupAction.PreviewUpdateAction -> {
                 val c = action.content
-                if (c.length == 1 && !c[0].isLetter()) action.copy(content = transformPunctuation(c))
-                else action
+                when {
+                    c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
+                    c.length == 1 -> action.copy(content = transformPunctuation(c))
+                    else -> action
+                }
             }
             else -> action
         }
@@ -187,6 +207,17 @@ class EighteenKeyKeyboard(
                 }
             }
         updateCapsButtonIcon()
+        updateAlphabetKeys()
+    }
+
+    private fun updateAlphabetKeys() {
+        textKeys.forEach {
+            if (it.def !is KeyDef.Appearance.AltText) return@forEach
+            val str = it.def.displayText
+            if (str.any { ch -> ch.isLetter() }) {
+                it.mainText.text = displayAlphabet(str)
+            }
+        }
     }
 
     private fun updateCapsButtonIcon() {
