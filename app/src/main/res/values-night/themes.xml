@@ -23,6 +23,8 @@
         <item name="colorControlNormal">@color/ice_icon_tint</item>
         <item name="android:textColorPrimary">@color/ice_text_primary</item>
         <item name="android:textColorSecondary">@color/ice_text_secondary</item>
+        <item name="actionOverflowMenuStyle">@style/IceOverflowMenuStyle</item>
+        <item name="popupMenuStyle">@style/IceOverflowMenuStyle</item>
         <item name="colorLogFatal">@color/red_A700</item>
         <item name="colorLogError">@color/red_400</item>
         <item name="colorLogWarning">@color/yellow_500</item>

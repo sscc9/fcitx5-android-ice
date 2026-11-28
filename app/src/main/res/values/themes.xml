@@ -23,12 +23,22 @@
         <item name="colorControlNormal">@color/ice_icon_tint</item>
         <item name="android:textColorPrimary">@color/ice_text_primary</item>
         <item name="android:textColorSecondary">@color/ice_text_secondary</item>
+        <item name="actionOverflowMenuStyle">@style/IceOverflowMenuStyle</item>
+        <item name="popupMenuStyle">@style/IceOverflowMenuStyle</item>
         <item name="colorLogFatal">@color/red_A700</item>
         <item name="colorLogError">@color/red_400</item>
         <item name="colorLogWarning">@color/yellow_800</item>
         <item name="colorLogInfo">@color/blue_500</item>
         <item name="colorLogDebug">@color/grey_700</item>
         <item name="colorLogVerbose">@color/grey_700</item>
+    </style>
+
+    <style name="IceOverflowMenuStyle" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_ice_popup_menu</item>
+        <item name="overlapAnchor">false</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+        <item name="android:dropDownHorizontalOffset">-8dp</item>
+        <item name="android:popupElevation">6dp</item>
     </style>
 
     <style name="Theme.InputViewTheme" parent="@android:style/Theme.DeviceDefault.Settings" />
