@@ -42,6 +42,7 @@ class SymbolKey(
 class AlphabetKey(
     val character: String,
     val punctuation: String,
+    percentWidth: Float = 0.1f,
     variant: Variant = Variant.Normal,
     popup: Array<Popup>? = null
 ) : KeyDef(
@@ -49,6 +50,7 @@ class AlphabetKey(
         displayText = character,
         altText = punctuation,
         textSize = 23f,
+        percentWidth = percentWidth,
         variant = variant
     ),
     setOf(
@@ -58,6 +60,32 @@ class AlphabetKey(
     popup ?: arrayOf(
         Popup.AltPreview(character, punctuation),
         Popup.Keyboard.Preset(character)
+    )
+)
+
+class DualAlphabetKey(
+    displayText: String,
+    val primaryChar: String,
+    val punctuation: String,
+    percentWidth: Float,
+    textSize: Float = 19.5f,
+    popupLetters: Array<String>,
+    variant: Variant = Variant.Normal,
+) : KeyDef(
+    Appearance.AltText(
+        displayText = displayText,
+        altText = punctuation,
+        textSize = textSize,
+        percentWidth = percentWidth,
+        variant = variant
+    ),
+    setOf(
+        Behavior.Press(KeyAction.FcitxKeyAction(primaryChar)),
+        Behavior.Swipe(KeyAction.FcitxKeyAction(punctuation))
+    ),
+    arrayOf(
+        Popup.AltPreview(displayText.replace(" ", ""), punctuation),
+        Popup.Keyboard.Explicit(popupLetters)
     )
 )
 
@@ -193,7 +221,7 @@ class CommaKey(
 )
 
 class ModernCommaKey(
-    percentWidth: Float = 0.095f,
+    percentWidth: Float = 0.10f,
     variant: Variant = Variant.Normal,
 ) : KeyDef(
     Appearance.Text(
@@ -242,7 +270,7 @@ class LanguageKey : KeyDef(
 )
 
 class CnEnLanguageKey(
-    percentWidth: Float = 0.125f,
+    percentWidth: Float = 0.115f,
     variant: Variant = Variant.Alternative
 ) : KeyDef(
     Appearance.Text(
@@ -339,15 +367,17 @@ class TextPickerSwitchKey(
     to: PickerWindow.Key,
     percentWidth: Float = 0.1f,
     variant: Variant = Variant.AltForeground,
-    viewId: Int = -1
+    viewId: Int = -1,
+    textSize: Float = 17f,
+    textStyle: Int = Typeface.NORMAL,
 ) : KeyDef(
     Appearance.Text(
         displayText = text,
-        textSize = 16f,
+        textSize = textSize,
         percentWidth = percentWidth,
         variant = variant,
         viewId = viewId,
-        textStyle = Typeface.BOLD
+        textStyle = textStyle
     ),
     setOf(
         Behavior.Press(KeyAction.PickerSwitchAction(to))

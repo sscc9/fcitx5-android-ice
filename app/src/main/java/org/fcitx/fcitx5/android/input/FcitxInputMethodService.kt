@@ -63,6 +63,8 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.input.keyboard.Shuangpin18KeyHelper
+import org.fcitx.fcitx5.android.input.keyboard.ShuangpinKeyboardLayout
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
 import org.fcitx.fcitx5.android.input.cursor.CursorTracker
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
@@ -144,6 +146,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val recreateInputViewPrefs: Array<ManagedPreference<*>> = arrayOf(
         prefs.keyboard.expandKeypressArea,
         prefs.keyboard.bottomRowLayout,
+        prefs.keyboard.shuangpinKeyboardLayout,
         prefs.advanced.disableAnimation,
         prefs.advanced.ignoreSystemWindowInsets,
     )
@@ -177,6 +180,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val recreateInputViewListener = ManagedPreference.OnChangeListener<Any> { _, _ ->
         replaceInputView(ThemeManager.activeTheme)
     }
+
+    @Keep
+    private val shuangpinLayoutChangeListener =
+        ManagedPreference.OnChangeListener<ShuangpinKeyboardLayout> { _, v ->
+            postFcitxJob {
+                Shuangpin18KeyHelper.syncEngineForLayout(this, v)
+            }
+        }
 
     @Keep
     private val recreateCandidatesViewListener = ManagedPreferenceProvider.OnChangeListener {
@@ -217,8 +228,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         recreateInputViewPrefs.forEach {
             it.registerOnChangeListener(recreateInputViewListener)
         }
+        prefs.keyboard.shuangpinKeyboardLayout.registerOnChangeListener(shuangpinLayoutChangeListener)
         prefs.candidates.registerOnChangeListener(recreateCandidatesViewListener)
         ThemeManager.addOnChangedListener(onThemeChangeListener)
+        postFcitxJob {
+            Shuangpin18KeyHelper.syncEngineForLayout(
+                this,
+                prefs.keyboard.shuangpinKeyboardLayout.getValue()
+            )
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             postFcitxJob {
                 SubtypeManager.syncWith(enabledIme())
@@ -1094,6 +1112,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         recreateInputViewPrefs.forEach {
             it.unregisterOnChangeListener(recreateInputViewListener)
         }
+        prefs.keyboard.shuangpinKeyboardLayout.unregisterOnChangeListener(shuangpinLayoutChangeListener)
         prefs.candidates.unregisterOnChangeListener(recreateCandidatesViewListener)
         ThemeManager.removeOnChangedListener(onThemeChangeListener)
         super.onDestroy()

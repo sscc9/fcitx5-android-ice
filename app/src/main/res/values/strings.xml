@@ -128,6 +128,9 @@
     <string name="bottom_row_layout">Bottom row layout</string>
     <string name="bottom_row_layout_modern_cn">Modern Chinese (符 | 123 | , | Space | 。 | 中/英)</string>
     <string name="bottom_row_layout_classic">Classic (?123 | , | 🌐 | Space | 。)</string>
+    <string name="shuangpin_keyboard_layout">Shuangpin keyboard layout</string>
+    <string name="shuangpin_keyboard_layout_26">26-key QWERTY</string>
+    <string name="shuangpin_keyboard_layout_18">18-key large keys (7-6-5)</string>
     <string name="expand_toolbar_by_default">Expand toolbar by default</string>
     <string name="popup_on_key_press">Popup on key press</string>
     <string name="disable_animation">Disable animation</string>

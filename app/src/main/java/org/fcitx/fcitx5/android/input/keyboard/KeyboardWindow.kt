@@ -68,13 +68,27 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private val keyboards: HashMap<String, BaseKeyboard> by lazy {
         hashMapOf(
             TextKeyboard.Name to TextKeyboard(context, theme),
+            EighteenKeyKeyboard.Name to EighteenKeyKeyboard(context, theme),
             NumberKeyboard.Name to NumberKeyboard(context, theme)
         )
     }
     private var currentKeyboardName = ""
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
+    private var isPasswordOrAsciiField = false
 
     private val currentKeyboard: BaseKeyboard? get() = keyboards[currentKeyboardName]
+
+    private fun preferredTextKeyboardName(
+        ime: InputMethodEntry = fcitx.runImmediately { inputMethodEntryCached }
+    ): String {
+        val use18Key = AppPrefs.getInstance().keyboard.shuangpinKeyboardLayout.getValue() ==
+            ShuangpinKeyboardLayout.EighteenKey
+        return if (use18Key && !isPasswordOrAsciiField && Shuangpin18KeyHelper.isShuangpinInputMethod(ime)) {
+            EighteenKeyKeyboard.Name
+        } else {
+            TextKeyboard.Name
+        }
+    }
 
     private val keyActionListener = KeyActionListener { it, source ->
         if (it is KeyAction.LayoutSwitchAction) {
@@ -91,7 +105,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // This will be called EXACTLY ONCE
     override fun onCreateView(): View {
         keyboardView = context.frameLayout(R.id.keyboard_view)
-        attachLayout(TextKeyboard.Name)
+        attachLayout(preferredTextKeyboardName())
         return keyboardView
     }
 
@@ -117,10 +131,11 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     }
 
     fun switchLayout(to: String, remember: Boolean = true) {
-        val target = to.ifEmpty { lastSymbolType }
+        val rawTarget = to.ifEmpty { lastSymbolType }
+        val target = if (rawTarget == TextKeyboard.Name) preferredTextKeyboardName() else rawTarget
         ContextCompat.getMainExecutor(service).execute {
             if (keyboards.containsKey(target)) {
-                if (remember && target != TextKeyboard.Name) {
+                if (remember && target != TextKeyboard.Name && target != EighteenKeyKeyboard.Name) {
                     lastSymbolType = target
                 }
                 if (target == currentKeyboardName) return@execute
@@ -139,15 +154,32 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     }
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
-        val targetLayout = when (info.inputType and InputType.TYPE_MASK_CLASS) {
+        val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
+        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+        isPasswordOrAsciiField = inputClass == InputType.TYPE_CLASS_TEXT && variation in setOf(
+            InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+        )
+        val targetLayout = when (inputClass) {
             InputType.TYPE_CLASS_NUMBER -> NumberKeyboard.Name
             InputType.TYPE_CLASS_PHONE -> NumberKeyboard.Name
-            else -> TextKeyboard.Name
+            else -> preferredTextKeyboardName()
         }
         switchLayout(targetLayout, remember = false)
     }
 
     override fun onImeUpdate(ime: InputMethodEntry) {
+        if (currentKeyboardName == TextKeyboard.Name || currentKeyboardName == EighteenKeyKeyboard.Name) {
+            val desired = preferredTextKeyboardName(ime)
+            if (desired != currentKeyboardName) {
+                switchLayout(desired, remember = false)
+                return
+            }
+        }
         currentKeyboard?.onInputMethodUpdate(ime)
     }
 

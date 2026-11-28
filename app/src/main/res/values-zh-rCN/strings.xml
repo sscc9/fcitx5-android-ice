@@ -128,6 +128,9 @@
     <string name="bottom_row_layout">底行按键布局</string>
     <string name="bottom_row_layout_modern_cn">现代中文布局（符 | 123 | ， | 空格 | 。 | 中/英）</string>
     <string name="bottom_row_layout_classic">原版经典布局（?123 | ， | 🌐 | 空格 | 。）</string>
+    <string name="shuangpin_keyboard_layout">双拼键盘布局</string>
+    <string name="shuangpin_keyboard_layout_26">26 键全键盘</string>
+    <string name="shuangpin_keyboard_layout_18">18 键大按键（7-6-5 自动消歧）</string>
     <string name="expand_toolbar_by_default">默认展开工具栏</string>
     <string name="popup_on_key_press">按键时弹出显示字符</string>
     <string name="disable_animation">禁用动画</string>

@@ -36,6 +36,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val pid = int("pid", 0)
         val editorInfoInspector = bool("editor_info_inspector", false)
         val needNotifications = bool("need_notifications", true)
+        val savedShuangpinProfile = string("saved_shuangpin_profile", "Xiaohe")
+        val savedCorrectionLayout = string("saved_correction_layout", "Qwerty")
+        val managedCustomSpDat = bool("managed_custom_sp_dat", false)
     }
 
     inner class Advanced : ManagedPreferenceCategory(R.string.advanced, sharedPreferences) {
@@ -188,6 +191,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             R.string.bottom_row_layout,
             "bottom_row_layout",
             org.fcitx.fcitx5.android.input.keyboard.BottomRowLayout.ModernCn
+        )
+        val shuangpinKeyboardLayout = enumList(
+            R.string.shuangpin_keyboard_layout,
+            "shuangpin_keyboard_layout",
+            org.fcitx.fcitx5.android.input.keyboard.ShuangpinKeyboardLayout.Qwerty26
         )
 
         val keyboardHeightPercent: ManagedPreference.PInt

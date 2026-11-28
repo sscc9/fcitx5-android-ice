@@ -85,28 +85,49 @@ class TextKeyboard(
         )
 
         /**
-         * Ergonomic 7-key Chinese bottom row:
-         * [符] [123] [,] [   Space   ] [。] [中/英] [Return]
-         * Places comma and period directly adjacent to Space, and 123 inward for easier thumb reach.
+         * Ergonomic 7-key Chinese bottom row (symmetric alignment with Shift & Backspace):
+         * [符 15%] [123 11.5%] [， 10%] [Space 27%] [。 10%] [中/英 11.5%] [Return 15%]
          */
         val ModernCnBottomRow: List<KeyDef> = listOf(
-            TextPickerSwitchKey("符", PickerWindow.Key.Symbol, 0.115f, KeyDef.Appearance.Variant.Alternative),
+            TextPickerSwitchKey("符", PickerWindow.Key.Symbol, 0.15f, KeyDef.Appearance.Variant.Alternative),
             LayoutSwitchKey("123", NumberKeyboard.Name, 0.115f, KeyDef.Appearance.Variant.Alternative),
-            ModernCommaKey(0.095f, KeyDef.Appearance.Variant.Normal),
+            ModernCommaKey(0.10f, KeyDef.Appearance.Variant.Normal),
             SpaceKey(),
-            SymbolKey(".", 0.095f, KeyDef.Appearance.Variant.Normal),
-            CnEnLanguageKey(0.125f, KeyDef.Appearance.Variant.Alternative),
+            SymbolKey(".", 0.10f, KeyDef.Appearance.Variant.Normal),
+            CnEnLanguageKey(0.115f, KeyDef.Appearance.Variant.Alternative),
             ReturnKey(0.15f)
         )
 
         val Layout: List<List<KeyDef>> = TopThreeRows + listOf(ModernCnBottomRow)
 
-        fun currentLayout(): List<List<KeyDef>> {
-            val bottom = when (AppPrefs.getInstance().keyboard.bottomRowLayout.getValue()) {
+        fun currentBottomRow(): List<KeyDef> =
+            when (AppPrefs.getInstance().keyboard.bottomRowLayout.getValue()) {
                 BottomRowLayout.ModernCn -> ModernCnBottomRow
                 BottomRowLayout.Classic -> ClassicBottomRow
             }
-            return TopThreeRows + listOf(bottom)
+
+        fun currentLayout(): List<List<KeyDef>> = TopThreeRows + listOf(currentBottomRow())
+
+        fun updateCnEnLangLabel(lang: KeyView, theme: Theme, ime: InputMethodEntry) {
+            val textLang = lang as? TextKeyView ?: return
+            val isChinese = Shuangpin18KeyHelper.isChineseInputMethod(ime)
+            val label = SpannableString("中/英")
+            val activeColor = theme.keyTextColor
+            val mutedColor = theme.altKeyTextColor.alpha(0.55f)
+            if (isChinese) {
+                label.setSpan(StyleSpan(Typeface.BOLD), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(ForegroundColorSpan(activeColor), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(RelativeSizeSpan(1.05f), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(ForegroundColorSpan(mutedColor), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(RelativeSizeSpan(0.85f), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else {
+                label.setSpan(ForegroundColorSpan(mutedColor), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(RelativeSizeSpan(0.85f), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(StyleSpan(Typeface.BOLD), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(ForegroundColorSpan(activeColor), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                label.setSpan(RelativeSizeSpan(1.05f), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            textLang.mainText.text = label
         }
     }
 
@@ -137,12 +158,17 @@ class TextKeyboard(
     }
 
     private var capsState: CapsState = CapsState.None
+    private var isChineseIme: Boolean = false
 
     private fun transformAlphabet(c: String): String {
         return when (capsState) {
             CapsState.None -> c.lowercase()
             else -> c.uppercase()
         }
+    }
+
+    private fun displayAlphabet(c: String): String {
+        return if (keepLettersUppercase || isChineseIme) c.uppercase() else transformAlphabet(c)
     }
 
     private var punctuationMapping: Map<String, String> = mapOf()
@@ -200,45 +226,22 @@ class TextKeyboard(
     }
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
+        isChineseIme = Shuangpin18KeyHelper.isChineseInputMethod(ime)
         space.mainText.text = buildString {
             append(ime.displayName)
             ime.subMode.run { label.ifEmpty { name.ifEmpty { null } } }?.let { append(" ($it)") }
         }
-        updateCnEnLangLabel(ime)
+        updateCnEnLangLabel(lang, theme, ime)
         if (capsState != CapsState.None) {
             switchCapsState()
-        }
-    }
-
-    private fun updateCnEnLangLabel(ime: InputMethodEntry) {
-        val textLang = lang as? TextKeyView ?: return
-        val isChinese = ime.languageCode.startsWith("zh", ignoreCase = true) ||
-                ime.uniqueName.contains("pinyin", ignoreCase = true) ||
-                ime.uniqueName.contains("shuangpin", ignoreCase = true) ||
-                ime.uniqueName.contains("wubi", ignoreCase = true) ||
-                ime.uniqueName.contains("rime", ignoreCase = true)
-        val label = SpannableString("中/英")
-        val activeColor = theme.keyTextColor
-        val mutedColor = theme.altKeyTextColor.alpha(0.55f)
-        if (isChinese) {
-            label.setSpan(StyleSpan(Typeface.BOLD), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(activeColor), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(RelativeSizeSpan(1.05f), 0, 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(mutedColor), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(RelativeSizeSpan(0.85f), 1, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         } else {
-            label.setSpan(ForegroundColorSpan(mutedColor), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(RelativeSizeSpan(0.85f), 0, 2, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(StyleSpan(Typeface.BOLD), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(ForegroundColorSpan(activeColor), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-            label.setSpan(RelativeSizeSpan(1.05f), 2, 3, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            updateAlphabetKeys()
         }
-        textLang.mainText.text = label
     }
 
     private fun transformPopupPreview(c: String): String {
         if (c.length != 1) return c
-        if (c[0].isLetter()) return transformAlphabet(c)
+        if (c[0].isLetter()) return displayAlphabet(c)
         return transformPunctuation(c)
     }
 
@@ -297,10 +300,10 @@ class TextKeyboard(
 
     private fun updateAlphabetKeys() {
         textKeys.forEach {
-            if (it.def !is KeyDef.Appearance.AltText) return
+            if (it.def !is KeyDef.Appearance.AltText) return@forEach
             it.mainText.text = it.def.displayText.let { str ->
                 if (str.length != 1 || !str[0].isLetter()) return@forEach
-                if (keepLettersUppercase) str.uppercase() else transformAlphabet(str)
+                displayAlphabet(str)
             }
         }
     }
