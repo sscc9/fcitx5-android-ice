@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
             supportActionBar!!.title = it
         }
         viewModel.toolbarShadow.observe(this) {
-            binding.toolbar.elevation = dp(if (it) 4f else 0f)
+            binding.toolbar.elevation = 0f
         }
         navController.addOnDestinationChangedListener { _, dest, _ ->
             dest.label?.let { viewModel.setToolbarTitle(it.toString()) }

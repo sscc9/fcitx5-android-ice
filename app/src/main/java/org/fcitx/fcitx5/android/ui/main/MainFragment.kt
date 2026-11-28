@@ -64,18 +64,34 @@ class MainFragment : PaddingPreferenceFragment() {
         }
     }
 
+    private var headerPreference: IceHeaderPreference? = null
+
+    override fun onResume() {
+        super.onResume()
+        headerPreference?.let { listView?.adapter?.notifyItemChanged(0) }
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
-            addCategory("Fcitx") {
-                addDestinationPreference(
-                    R.string.global_options,
-                    R.drawable.ic_baseline_tune_24,
-                    SettingsRoute.GlobalConfig
-                )
+            val header = IceHeaderPreference(requireContext()).apply {
+                setOnPreferenceClickListener {
+                    navigateWithAnim(SettingsRoute.VirtualKeyboard)
+                    true
+                }
+            }
+            headerPreference = header
+            addPreference(header)
+
+            addCategory(R.string.settings_section_input) {
                 addDestinationPreference(
                     R.string.input_methods,
                     R.drawable.ic_baseline_language_24,
                     SettingsRoute.InputMethodList
+                )
+                addDestinationPreference(
+                    R.string.global_options,
+                    R.drawable.ic_baseline_tune_24,
+                    SettingsRoute.GlobalConfig
                 )
                 addDestinationPreference(
                     R.string.addons,
@@ -83,7 +99,7 @@ class MainFragment : PaddingPreferenceFragment() {
                     SettingsRoute.AddonList
                 )
             }
-            addCategory("Android") {
+            addCategory(R.string.settings_section_appearance) {
                 addDestinationPreference(
                     R.string.theme,
                     R.drawable.ic_baseline_palette_24,

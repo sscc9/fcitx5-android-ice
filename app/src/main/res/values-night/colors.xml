@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modern Neutral Charcoal Dark Settings Palette -->
+    <color name="ice_canvas">#121212</color>
+    <color name="ice_card_surface">#222222</color>
+    <color name="ice_card_ripple">#1AFFFFFF</color>
+    <color name="ice_card_divider">#14FFFFFF</color>
+    <color name="ice_accent">#4B9BFF</color>
+    <color name="ice_accent_soft">#264B9BFF</color>
+    <color name="ice_text_primary">#EFEFEF</color>
+    <color name="ice_text_secondary">#9A9A9A</color>
+    <color name="ice_icon_tint">#D0D0D0</color>
+</resources>

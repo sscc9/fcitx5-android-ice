@@ -130,6 +130,13 @@
     <string name="shuangpin_keyboard_layout">Shuangpin keyboard layout</string>
     <string name="shuangpin_keyboard_layout_26">26-key QWERTY</string>
     <string name="shuangpin_keyboard_layout_18">18-key large keys (7-6-5)</string>
+    <string name="ice_header_subtitle">Rime Ice 1.83M Dictionary · Offline Engine</string>
+    <string name="ice_pill_18key">18-key Shuangpin</string>
+    <string name="ice_pill_26key">26-key QWERTY</string>
+    <string name="ice_pill_daynight_auto">Auto Day/Night</string>
+    <string name="ice_pill_daynight_manual">Manual Theme</string>
+    <string name="settings_section_input">Input &amp; Engine</string>
+    <string name="settings_section_appearance">Appearance &amp; Keyboard</string>
     <string name="expand_toolbar_by_default">Expand toolbar by default</string>
     <string name="popup_on_key_press">Popup on key press</string>
     <string name="disable_animation">Disable animation</string>

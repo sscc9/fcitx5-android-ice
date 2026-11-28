@@ -7,4 +7,15 @@
     <color name="blue_500">#2196F3</color>
     <color name="grey_400">#BDBDBD</color>
     <color name="grey_700">#616161</color>
+
+    <!-- Modern OriginOS / Material 3 Light Settings Palette -->
+    <color name="ice_canvas">#F4F5F8</color>
+    <color name="ice_card_surface">#FFFFFF</color>
+    <color name="ice_card_ripple">#14000000</color>
+    <color name="ice_card_divider">#10000000</color>
+    <color name="ice_accent">#147BF4</color>
+    <color name="ice_accent_soft">#1A147BF4</color>
+    <color name="ice_text_primary">#191C22</color>
+    <color name="ice_text_secondary">#6B7280</color>
+    <color name="ice_icon_tint">#3B4352</color>
 </resources>
