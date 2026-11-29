@@ -29,6 +29,7 @@ open class DynamicListTouchCallback<T>(
 
     private var selected = true
     private var reset = false
+    private var wasDragged = false
 
     private val deleteBackground: GradientDrawable by lazy {
         GradientDrawable().apply {
@@ -139,6 +140,7 @@ open class DynamicListTouchCallback<T>(
             ItemTouchHelper.ACTION_STATE_DRAG -> {
                 if (selected) {
                     selected = false
+                    wasDragged = true
                     adapter.applyFloatingCardStyle(viewHolder.itemView)
                     viewHolder.itemView.animate().setDuration(200).translationZ(recyclerView.dp(6f))
                 }
@@ -157,6 +159,13 @@ open class DynamicListTouchCallback<T>(
     override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
         super.clearView(recyclerView, viewHolder)
         reset = true
-        adapter.refreshCardCorners()
+        selected = true
+        viewHolder.itemView.translationZ = 0f
+        if (wasDragged) {
+            wasDragged = false
+            recyclerView.post {
+                adapter.refreshCardCorners()
+            }
+        }
     }
 }

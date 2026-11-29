@@ -79,6 +79,7 @@ abstract class DynamicListAdapter<T>(
         val nameText = entryUi.nameText
         val editButton = entryUi.editButton
         val settingsButton = entryUi.settingsButton
+        var hasBoundItem = false
     }
 
     private fun buildCardBackground(
@@ -134,7 +135,7 @@ abstract class DynamicListAdapter<T>(
         ViewHolder(DynamicListEntryUi(parent.context))
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
-        if (payloads.isNotEmpty() && payloads.all { it == PAYLOAD_CORNERS }) {
+        if (payloads.isNotEmpty() && payloads.all { it == PAYLOAD_CORNERS } && holder.hasBoundItem) {
             applyCardPositionStyle(holder.itemView, position)
             return
         }
@@ -142,7 +143,14 @@ abstract class DynamicListAdapter<T>(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        holder.itemView.apply {
+            alpha = 1f
+            translationX = 0f
+            translationY = 0f
+            translationZ = 0f
+        }
         applyCardPositionStyle(holder.itemView, position)
+        holder.hasBoundItem = true
         val item = entries[position]
         with(holder) {
             handleImage.setOnLongClickListener {
@@ -198,6 +206,11 @@ abstract class DynamicListAdapter<T>(
     override fun onViewRecycled(holder: DynamicListAdapter<T>.ViewHolder) {
         // reset view state and remove listeners once recycled
         holder.apply {
+            hasBoundItem = false
+            itemView.alpha = 1f
+            itemView.translationX = 0f
+            itemView.translationY = 0f
+            itemView.translationZ = 0f
             multiselectCheckBox.setOnCheckedChangeListener(null)
             multiselectCheckBox.isEnabled = true
             multiselectCheckBox.isChecked = false
@@ -248,7 +261,10 @@ abstract class DynamicListAdapter<T>(
             _entries.removeAt(index)
             notifyItemRemoved(index)
         }
-        refreshCardCorners()
+        if (itemCount > 0) {
+            notifyItemChanged(0, PAYLOAD_CORNERS)
+            if (itemCount > 1) notifyItemChanged(itemCount - 1, PAYLOAD_CORNERS)
+        }
         listener?.onItemRemovedBatch(indexed)
     }
 
@@ -272,7 +288,10 @@ abstract class DynamicListAdapter<T>(
     open fun addItem(idx: Int = _entries.size, item: T) {
         _entries.add(idx, item)
         notifyItemInserted(idx)
-        refreshCardCorners()
+        // Only refresh adjacent existing items whose top/bottom corner radius may have changed;
+        // never send a payload update to the newly inserted `idx` itself.
+        if (idx > 0) notifyItemChanged(idx - 1, PAYLOAD_CORNERS)
+        if (idx + 1 < itemCount) notifyItemChanged(idx + 1, PAYLOAD_CORNERS)
         listener?.onItemAdded(idx, item)
         mainViewModel?.toolbarButton?.value = ButtonMode.EDIT
     }
@@ -281,7 +300,8 @@ abstract class DynamicListAdapter<T>(
     open fun removeItem(idx: Int): T {
         val item = _entries.removeAt(idx)
         notifyItemRemoved(idx)
-        refreshCardCorners()
+        if (idx > 0 && idx - 1 < itemCount) notifyItemChanged(idx - 1, PAYLOAD_CORNERS)
+        if (idx < itemCount) notifyItemChanged(idx, PAYLOAD_CORNERS)
         listener?.onItemRemoved(idx, item)
         if (entries.isEmpty())
             mainViewModel?.toolbarButton?.value = ButtonMode.NONE
