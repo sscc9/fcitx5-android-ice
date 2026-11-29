@@ -57,6 +57,7 @@ class LogActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val binding = ActivityLogBinding.inflate(layoutInflater)

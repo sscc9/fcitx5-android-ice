@@ -1,10 +1,15 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.common
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
@@ -12,10 +17,13 @@ import android.widget.ImageButton
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.OnBackPressedDispatcher
 import androidx.annotation.CallSuper
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
+import splitties.dimensions.dp
 import java.util.Collections
 
 abstract class DynamicListAdapter<T>(
@@ -71,10 +79,68 @@ abstract class DynamicListAdapter<T>(
         val settingsButton = entryUi.settingsButton
     }
 
+    private fun buildCardBackground(
+        ctx: Context,
+        isFirst: Boolean,
+        isLast: Boolean,
+        isFloating: Boolean = false
+    ): RippleDrawable {
+        val outer = ctx.dp(24f)
+        val inner = ctx.dp(4f)
+        val floatR = ctx.dp(18f)
+        val topR = if (isFloating) floatR else if (isFirst) outer else inner
+        val botR = if (isFloating) floatR else if (isLast) outer else inner
+        val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
+
+        val surfaceColor = ContextCompat.getColor(ctx, R.color.ice_card_surface)
+        val rippleColor = ContextCompat.getColor(ctx, R.color.ice_card_ripple)
+
+        val cardBg = GradientDrawable().apply {
+            setColor(surfaceColor)
+            cornerRadii = radii
+        }
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadii = radii
+        }
+        return RippleDrawable(ColorStateList.valueOf(rippleColor), cardBg, mask)
+    }
+
+    internal fun applyCardPositionStyle(view: View, position: Int) {
+        if (position < 0 || position >= itemCount) return
+        val ctx = view.context
+        val isFirst = position == 0
+        val isLast = position == itemCount - 1
+        view.background = buildCardBackground(ctx, isFirst, isLast)
+        (view.layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
+            topMargin = 0
+            bottomMargin = if (isLast) ctx.dp(12) else ctx.dp(3)
+        }
+    }
+
+    internal fun applyFloatingCardStyle(view: View) {
+        view.background = buildCardBackground(view.context, isFirst = false, isLast = false, isFloating = true)
+    }
+
+    internal fun refreshCardCorners() {
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_CORNERS)
+        }
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(DynamicListEntryUi(parent.context))
 
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == PAYLOAD_CORNERS }) {
+            applyCardPositionStyle(holder.itemView, position)
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        applyCardPositionStyle(holder.itemView, position)
         val item = entries[position]
         with(holder) {
             handleImage.setOnLongClickListener {
@@ -115,7 +181,9 @@ abstract class DynamicListAdapter<T>(
                     true
                 }
                 nameText.setOnClickListener {
-                    multiselectCheckBox.toggle()
+                    if (multiselect) {
+                        multiselectCheckBox.toggle()
+                    }
                 }
             } else {
                 multiselectCheckBox.isEnabled = false
@@ -168,7 +236,6 @@ abstract class DynamicListAdapter<T>(
         }
     }
 
-
     internal fun deleteSelected() {
         if (!multiselect || selected.isEmpty())
             return
@@ -179,6 +246,7 @@ abstract class DynamicListAdapter<T>(
             _entries.removeAt(index)
             notifyItemRemoved(index)
         }
+        refreshCardCorners()
         listener?.onItemRemovedBatch(indexed)
     }
 
@@ -202,6 +270,7 @@ abstract class DynamicListAdapter<T>(
     open fun addItem(idx: Int = _entries.size, item: T) {
         _entries.add(idx, item)
         notifyItemInserted(idx)
+        refreshCardCorners()
         listener?.onItemAdded(idx, item)
         mainViewModel?.toolbarButton?.value = ButtonMode.EDIT
     }
@@ -210,6 +279,7 @@ abstract class DynamicListAdapter<T>(
     open fun removeItem(idx: Int): T {
         val item = _entries.removeAt(idx)
         notifyItemRemoved(idx)
+        refreshCardCorners()
         listener?.onItemRemoved(idx, item)
         if (entries.isEmpty())
             mainViewModel?.toolbarButton?.value = ButtonMode.NONE
@@ -232,4 +302,8 @@ abstract class DynamicListAdapter<T>(
     }
 
     fun indexItem(item: T): Int = _entries.indexOf(item)
+
+    companion object {
+        private const val PAYLOAD_CORNERS = "corners"
+    }
 }

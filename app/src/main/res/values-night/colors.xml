@@ -3,6 +3,7 @@
     <!-- Material 3 Expressive Neutral Dark Settings Palette -->
     <color name="ice_canvas">#111214</color>
     <color name="ice_card_surface">#222428</color>
+    <color name="ice_surface_highest">#343842</color>
     <color name="ice_popup_surface">#2C2F35</color>
     <color name="ice_popup_stroke">#1EFFFFFF</color>
     <color name="ice_card_ripple">#1EFFFFFF</color>
@@ -11,4 +12,6 @@
     <color name="ice_text_primary">#F0F2F5</color>
     <color name="ice_text_secondary">#9AA0AA</color>
     <color name="ice_icon_tint">#D2D6DC</color>
+    <color name="ice_outline">#8A92A0</color>
+    <color name="ice_outline_variant">#3E434F</color>
 </resources>

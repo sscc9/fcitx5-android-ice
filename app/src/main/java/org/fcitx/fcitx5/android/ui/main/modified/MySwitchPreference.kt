@@ -1,16 +1,21 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.main.modified
 
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceViewHolder
-import androidx.preference.SwitchPreference
+import androidx.preference.SwitchPreferenceCompat
 import org.fcitx.fcitx5.android.R
 
-class MySwitchPreference(context: Context) : SwitchPreference(context) {
+class MySwitchPreference(context: Context) : SwitchPreferenceCompat(context) {
+
+    init {
+        widgetLayoutResource = R.layout.preference_widget_material_switch
+    }
+
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         holder.itemView.setOnLongClickListener {

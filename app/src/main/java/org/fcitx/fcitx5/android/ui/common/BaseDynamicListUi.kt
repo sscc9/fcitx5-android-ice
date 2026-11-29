@@ -1,17 +1,19 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2025 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.common
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.ImageButton
 import androidx.activity.OnBackPressedDispatcher
+import androidx.appcompat.app.AlertDialog
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -26,6 +28,7 @@ import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.utils.materialTextInput
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.str
 import splitties.dimensions.dp
@@ -33,25 +36,20 @@ import splitties.resources.drawable
 import splitties.resources.styledColor
 import splitties.views.backgroundColor
 import splitties.views.bottomPadding
-import splitties.views.dsl.constraintlayout.bottomOfParent
-import splitties.views.dsl.constraintlayout.constraintLayout
-import splitties.views.dsl.constraintlayout.lParams
-import splitties.views.dsl.constraintlayout.leftOfParent
-import splitties.views.dsl.constraintlayout.rightOfParent
-import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.coordinatorlayout.coordinatorLayout
 import splitties.views.dsl.coordinatorlayout.defaultLParams
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
-import splitties.views.dsl.core.editText
+import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.margin
 import splitties.views.dsl.core.matchParent
+import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.view
-import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
 import splitties.views.gravityEndBottom
 import splitties.views.imageDrawable
 import splitties.views.recyclerview.verticalLayoutManager
+import splitties.views.setPaddingDp
 import kotlin.math.min
 
 abstract class BaseDynamicListUi<T>(
@@ -74,9 +72,9 @@ abstract class BaseDynamicListUi<T>(
     protected var shouldShowFab = false
 
     protected val fab = view(::FloatingActionButton) {
-        imageDrawable = drawable(R.drawable.ic_baseline_plus_24)!!.apply {
-            setTint(styledColor(android.R.attr.colorForegroundInverse))
-        }
+        backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ice_accent))
+        imageTintList = ColorStateList.valueOf(Color.WHITE)
+        imageDrawable = drawable(R.drawable.ic_baseline_plus_24)
     }
 
     sealed class Mode<T> {
@@ -234,22 +232,16 @@ abstract class BaseDynamicListUi<T>(
         block: (T) -> Unit
     ) {
         if (mode !is Mode.FreeAdd) return
-        val editText = editText {
+        val (inputLayout, editText) = materialTextInput {
             hint = mode.hint
-            if (entry != null) {
-                setText(showEntry(entry))
-            }
-            addTextChangedListener { error = null }
         }
-        val layout = constraintLayout {
-            add(editText, lParams {
-                height = wrapContent
-                width = matchParent
-                topOfParent()
-                bottomOfParent()
-                leftOfParent(dp(20))
-                rightOfParent(dp(20))
-            })
+        if (entry != null) {
+            editText.setText(showEntry(entry))
+        }
+        editText.addTextChangedListener { inputLayout.error = null }
+        val layout = verticalLayout {
+            setPaddingDp(20, 10, 20, 0)
+            add(inputLayout, lParams(matchParent))
         }
         AlertDialog.Builder(ctx)
             .setTitle(title)
@@ -260,11 +252,11 @@ abstract class BaseDynamicListUi<T>(
             .onPositiveButtonClick {
                 val str = editText.str
                 if (mode.validator(str)) {
-                    editText.error = null
+                    inputLayout.error = null
                     block(mode.converter(str))
                     true
                 } else {
-                    editText.error = ctx.getString(R.string.invalid_value)
+                    inputLayout.error = ctx.getString(R.string.invalid_value)
                     false
                 }
             }
@@ -275,6 +267,8 @@ abstract class BaseDynamicListUi<T>(
         adapter = this@BaseDynamicListUi
         layoutManager = verticalLayoutManager()
         clipToPadding = false
+        val hPad = dp(16)
+        setPadding(hPad, dp(6), hPad, dp(88))
     }
 
     fun addTouchCallback(
@@ -291,7 +285,7 @@ abstract class BaseDynamicListUi<T>(
         fab.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             bottomMargin = navBars.bottom + ctx.dp(16)
         }
-        recyclerView.bottomPadding = navBars.bottom
+        recyclerView.bottomPadding = navBars.bottom + ctx.dp(88)
     }
 
     override val root = coordinatorLayout {
@@ -304,9 +298,6 @@ abstract class BaseDynamicListUi<T>(
             gravity = gravityEndBottom
             margin = dp(16)
             behavior = object : HideViewOnScrollBehavior<FloatingActionButton>(EDGE_BOTTOM) {
-                /**
-                 * the `translationY` FAB needs to be shown above the snackbar
-                 */
                 var scrollInOffset = 0f
 
                 @SuppressLint("RestrictedApi")
@@ -323,14 +314,8 @@ abstract class BaseDynamicListUi<T>(
                     child: FloatingActionButton,
                     dependency: View
                 ): Boolean {
-                    // make sure FAB is above snackbar and doesn't go below bottom inset (eg. navbar)
                     scrollInOffset = min(0f, dependency.translationY - dependency.height)
-                    // [^1]: snackbar is invisible when it attached to parent
-                    // update FAB position only when snackbar is visible
                     if (isScrolledIn && dependency.isVisible) {
-                        // cancel pending animation to prevent translationY got overridden
-                        // eg. when a new snackbar cancels previous snackbar, the canceled one would start
-                        // an animation (as onDependentViewRemoved below) to update translationY constantly
                         child.animate().cancel()
                         child.translationY = scrollInOffset
                         return true
@@ -343,18 +328,13 @@ abstract class BaseDynamicListUi<T>(
                     child: FloatingActionButton,
                     dependency: View
                 ) {
-                    // if the user dismiss the snackbar manually while FAB is visible,
-                    // move the FAB back to its normal position
                     if (isScrolledIn) {
                         child.animate().translationY(0f)
                     }
                 }
             }.apply {
                 addOnScrollStateChangedListener { view, _ ->
-                    // overwrite FAB's position when scrolling in while snackbar is visible
                     if (isScrolledIn && scrollInOffset < 0f) {
-                        // need to post because `HideViewOnScrollBehavior#slideIn` starts animation
-                        // after notifying all onScrollStateChangedListeners
                         ContextCompat.getMainExecutor(ctx).execute {
                             view.clearAnimation()
                             view.animate().translationY(scrollInOffset)

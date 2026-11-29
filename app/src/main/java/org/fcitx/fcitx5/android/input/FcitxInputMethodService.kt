@@ -586,7 +586,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onWindowShown() {
         super.onWindowShown()
-        ThemeManager.syncSystemDarkMode(this, resources.configuration)
+        ThemeManager.syncSystemDarkMode(this)
         highlightColor =
             styledColorOrDefault(android.R.attr.colorAccent, DefaultHighlightColor).alpha(0.4f)
         InputFeedbacks.syncSystemPrefs()
@@ -782,7 +782,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         Timber.d("onStartInputView: restarting=$restarting")
-        ThemeManager.syncSystemDarkMode(this, resources.configuration)
+        ThemeManager.syncSystemDarkMode(this)
         postFcitxJob {
             focus(true)
         }

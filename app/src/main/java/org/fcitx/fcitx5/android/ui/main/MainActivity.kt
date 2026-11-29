@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val binding = ActivityMainBinding.inflate(layoutInflater)
@@ -80,7 +81,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this, resources.configuration)
+        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

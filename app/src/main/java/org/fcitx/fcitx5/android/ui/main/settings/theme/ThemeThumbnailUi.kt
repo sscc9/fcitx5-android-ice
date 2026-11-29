@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.OvalShape
@@ -68,8 +69,13 @@ class ThemeThumbnailUi(override val ctx: Context) : Ui {
     }
 
     override val root = constraintLayout {
-        outlineProvider = ViewOutlineProvider.BOUNDS
-        elevation = dp(2f)
+        clipToOutline = true
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, dp(16f))
+            }
+        }
+        elevation = dp(1f)
         add(bkg, lParams(matchParent, matchParent))
         add(bar, lParams(matchParent, dp(14)))
         add(spaceBar, lParams(height = dp(10)) {

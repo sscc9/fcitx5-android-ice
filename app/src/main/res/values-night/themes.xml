@@ -12,17 +12,23 @@
         <item name="colorSecondary">@color/ice_accent</item>
         <item name="colorSecondaryContainer">@color/ice_accent_soft</item>
         <item name="colorSurface">@color/ice_canvas</item>
+        <item name="colorOnSurface">@color/ice_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ice_text_secondary</item>
         <item name="colorSurfaceContainerLowest">@color/ice_card_surface</item>
         <item name="colorSurfaceContainerLow">@color/ice_card_surface</item>
         <item name="colorSurfaceContainer">@color/ice_card_surface</item>
         <item name="colorSurfaceContainerHigh">@color/ice_card_surface</item>
-        <item name="colorSurfaceContainerHighest">@color/ice_card_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ice_surface_highest</item>
+        <item name="colorOutline">@color/ice_outline</item>
+        <item name="colorOutlineVariant">@color/ice_outline_variant</item>
         <item name="android:colorAccent">@color/ice_accent</item>
         <item name="colorAccent">@color/ice_accent</item>
         <item name="android:colorControlNormal">@color/ice_icon_tint</item>
         <item name="colorControlNormal">@color/ice_icon_tint</item>
         <item name="android:textColorPrimary">@color/ice_text_primary</item>
         <item name="android:textColorSecondary">@color/ice_text_secondary</item>
+        <item name="alertDialogTheme">@style/IceAlertDialogTheme</item>
+        <item name="materialAlertDialogTheme">@style/IceAlertDialogTheme</item>
         <item name="actionOverflowMenuStyle">@style/IceOverflowMenuStyle</item>
         <item name="popupMenuStyle">@style/IceOverflowMenuStyle</item>
         <item name="colorLogFatal">@color/red_A700</item>
@@ -33,7 +39,24 @@
         <item name="colorLogVerbose">@color/grey_400</item>
     </style>
 
-    <style name="Theme.DialogTheme" parent="@android:style/Theme.DeviceDefault.Dialog" />
+    <style name="Theme.DialogTheme" parent="Theme.Material3Expressive.DayNight.Dialog">
+        <item name="android:windowBackground">@drawable/bg_ice_dialog</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowMinWidthMajor">90%</item>
+        <item name="windowMinWidthMinor">90%</item>
+        <item name="colorPrimary">@color/ice_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/ice_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/ice_accent</item>
+        <item name="colorSurface">@color/ice_popup_surface</item>
+        <item name="colorOnSurface">@color/ice_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/ice_text_secondary</item>
+        <item name="colorOutline">@color/ice_outline</item>
+        <item name="colorOutlineVariant">@color/ice_outline_variant</item>
+        <item name="android:textColorPrimary">@color/ice_text_primary</item>
+        <item name="android:textColorSecondary">@color/ice_text_secondary</item>
+    </style>
 
     <style name="InputViewSnackbarTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
 </resources>

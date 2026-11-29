@@ -1,39 +1,35 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
 import android.content.res.TypedArray
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.util.TypedValue
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.preference.DialogPreference
+import com.google.android.material.slider.LabelFormatter
+import com.google.android.material.slider.Slider
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.utils.setOnChangeListener
 import splitties.dimensions.dp
-import splitties.resources.resolveThemeAttribute
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.horizontalMargin
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.seekBar
 import splitties.views.dsl.core.textView
 import splitties.views.dsl.core.verticalLayout
 import splitties.views.dsl.core.verticalMargin
 import splitties.views.gravityHorizontalCenter
-import splitties.views.textAppearance
+import kotlin.math.roundToInt
 
 /**
- * Custom preference which represents a seek bar which shows the current value in the summary. The
- * value can be changed by clicking on the preference, which brings up a dialog which a seek bar.
- * This implementation also allows for a min / max step value, while being backwards compatible.
- *
- * @property min The minimum value of the seek bar. Must not be greater or equal than [max].
- * @property max The maximum value of the seek bar. Must not be lesser or equal than [min].
- * @property step The step in which the seek bar increases per move. If the provided value is less
- *  than 1, 1 will be used as step.
- * @property unit The unit to show after the value. Set to an empty string to disable this feature.
+ * Custom preference which represents a seek bar which shows the current value in the summary.
+ * Upgraded to Material 3 Expressive Slider + tonal value pill.
  */
 class DialogSeekBarPreference @JvmOverloads constructor(
     context: Context,
@@ -89,45 +85,61 @@ class DialogSeekBarPreference @JvmOverloads constructor(
         showSeekBarDialog()
     }
 
-    /**
-     * Shows the seek bar dialog.
-     */
     private fun showSeekBarDialog() {
-        val textView = context.textView {
+        val safeStep = step.coerceAtLeast(1)
+        val maxProgress = ((max - min) / safeStep).coerceAtLeast(1)
+        val initProgress = progressForValue(value).coerceIn(0, maxProgress)
+
+        val valueBadge = context.textView {
             text = textForValue(value)
-            textAppearance = context.resolveThemeAttribute(android.R.attr.textAppearanceListItem)
+            setTextColor(ContextCompat.getColor(context, R.color.ice_accent))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(context.dp(16), context.dp(6), context.dp(16), context.dp(6))
+            background = GradientDrawable().apply {
+                setColor(ContextCompat.getColor(context, R.color.ice_accent_soft))
+                cornerRadius = context.dp(100f)
+            }
         }
-        val seekBar = context.seekBar {
-            max = progressForValue(this@DialogSeekBarPreference.max)
-            progress = progressForValue(value)
-            setOnChangeListener {
-                textView.text = textForValue(valueForProgress(it))
+        val slider = Slider(context).apply {
+            valueFrom = 0f
+            valueTo = maxProgress.toFloat()
+            stepSize = 1f
+            isTickVisible = false
+            labelBehavior = LabelFormatter.LABEL_GONE
+            this.value = initProgress.toFloat()
+            addOnChangeListener { _, v, _ ->
+                valueBadge.text = textForValue(valueForProgress(v.roundToInt()))
             }
         }
         val dialogContent = context.verticalLayout {
             gravity = gravityHorizontalCenter
             if (dialogMessage != null) {
-                val messageText = textView { text = dialogMessage }
+                val messageText = textView {
+                    text = dialogMessage
+                    setTextColor(ContextCompat.getColor(context, R.color.ice_text_secondary))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                }
                 add(messageText, lParams {
                     verticalMargin = dp(8)
                     horizontalMargin = dp(24)
                 })
             }
-            add(textView, lParams {
-                verticalMargin = dp(24)
+            add(valueBadge, lParams {
+                topMargin = dp(16)
+                bottomMargin = dp(8)
             })
-            add(seekBar, lParams {
+            add(slider, lParams {
                 width = matchParent
-                horizontalMargin = dp(10)
-                bottomMargin = dp(10)
+                horizontalMargin = dp(16)
+                bottomMargin = dp(4)
             })
         }
         AlertDialog.Builder(context)
             .setTitle(this@DialogSeekBarPreference.dialogTitle)
             .setView(dialogContent)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val value = valueForProgress(seekBar.progress)
-                setValue(value)
+                setValue(valueForProgress(slider.value.roundToInt()))
             }
             .setNeutralButton(R.string.default_) { _, _ ->
                 setValue(default)
@@ -143,25 +155,12 @@ class DialogSeekBarPreference @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Converts the actual value to a progress value which the Android SeekBar implementation can
-     * handle. (Android's SeekBar step is fixed at 1 and min at 0)
-     *
-     * @param value The actual value.
-     * @return the internal value which is used to allow different min and step values.
-     */
-    private fun progressForValue(value: Int) = (value - min) / step
+    private fun progressForValue(value: Int) = (value - min) / step.coerceAtLeast(1)
 
-    /**
-     * Converts the Android SeekBar value to the actual value.
-     *
-     * @param progress The progress value of the SeekBar.
-     * @return the actual value which is ready to use.
-     */
-    private fun valueForProgress(progress: Int) = (progress * step) + min
+    private fun valueForProgress(progress: Int) = (progress * step.coerceAtLeast(1)) + min
 
     private fun textForValue(value: Int = this@DialogSeekBarPreference.value): String =
-        if (value == default && defaultLabel != null) defaultLabel!! else "$value $unit"
+        if (value == default && defaultLabel != null) defaultLabel!! else "$value $unit".trim()
 
     object SimpleSummaryProvider : SummaryProvider<DialogSeekBarPreference> {
         override fun provideSummary(preference: DialogSeekBarPreference): CharSequence {

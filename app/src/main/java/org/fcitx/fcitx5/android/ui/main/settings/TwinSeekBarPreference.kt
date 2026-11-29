@@ -1,22 +1,25 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.View
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.preference.DialogPreference
+import com.google.android.material.slider.LabelFormatter
+import com.google.android.material.slider.Slider
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.utils.setOnChangeListener
 import splitties.dimensions.dp
-import splitties.resources.resolveThemeAttribute
 import splitties.views.dsl.constraintlayout.below
 import splitties.views.dsl.constraintlayout.centerHorizontally
 import splitties.views.dsl.constraintlayout.constraintLayout
@@ -27,11 +30,10 @@ import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.horizontalMargin
-import splitties.views.dsl.core.seekBar
 import splitties.views.dsl.core.textView
 import splitties.views.dsl.core.verticalMargin
 import splitties.views.dsl.core.wrapContent
-import splitties.views.textAppearance
+import kotlin.math.roundToInt
 
 class TwinSeekBarPreference @JvmOverloads constructor(
     context: Context,
@@ -93,67 +95,93 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         showDialog()
     }
 
-    private fun ConstraintLayout.addSeekBar(
+    private fun ConstraintLayout.addSliderRow(
         label: String,
         initialValue: Int,
         defaultValue: Int? = null,
         belowView: View? = null
-    ): SeekBar {
+    ): Slider {
+        val safeStep = step.coerceAtLeast(1)
+        val maxProgress = ((max - min) / safeStep).coerceAtLeast(1)
+        val initProgress = progressForValue(initialValue).coerceIn(0, maxProgress)
+
         val textLabel = textView {
+            id = View.generateViewId()
             text = label
-            textAppearance = context.resolveThemeAttribute(android.R.attr.textAppearanceListItem)
+            setTextColor(ContextCompat.getColor(context, R.color.ice_text_primary))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
-        val valueLabel = textView {
+        val valueBadge = textView {
+            id = View.generateViewId()
             text = textForValue(initialValue, defaultValue)
-            textAppearance = context.resolveThemeAttribute(android.R.attr.textAppearanceListItem)
-        }
-        val seekBar = seekBar {
-            max = progressForValue(this@TwinSeekBarPreference.max)
-            progress = progressForValue(initialValue)
-            setOnChangeListener {
-                valueLabel.text = textForValue(valueForProgress(it), defaultValue)
+            setTextColor(ContextCompat.getColor(context, R.color.ice_accent))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(context.dp(12), context.dp(4), context.dp(12), context.dp(4))
+            background = GradientDrawable().apply {
+                setColor(ContextCompat.getColor(context, R.color.ice_accent_soft))
+                cornerRadius = context.dp(100f)
             }
         }
-        val textMargin = dp(24)
-        val seekBarMargin = dp(10)
+        val slider = Slider(context).apply {
+            id = View.generateViewId()
+            valueFrom = 0f
+            valueTo = maxProgress.toFloat()
+            stepSize = 1f
+            isTickVisible = false
+            labelBehavior = LabelFormatter.LABEL_GONE
+            this.value = initProgress.toFloat()
+            addOnChangeListener { _, v, _ ->
+                valueBadge.text = textForValue(valueForProgress(v.roundToInt()), defaultValue)
+            }
+        }
+        val topSpace = if (belowView == null) dp(16) else dp(12)
+        val sideMargin = dp(24)
         add(textLabel, lParams(wrapContent, wrapContent) {
-            if (belowView == null) topOfParent(textMargin)
-            else below(belowView, textMargin)
-            startOfParent(textMargin)
+            if (belowView == null) topOfParent(topSpace)
+            else below(belowView, topSpace)
+            startOfParent(sideMargin)
         })
-        add(valueLabel, lParams(wrapContent, wrapContent) {
-            if (belowView == null) topOfParent(textMargin)
-            else below(belowView, textMargin)
-            endOfParent(textMargin)
+        add(valueBadge, lParams(wrapContent, wrapContent) {
+            if (belowView == null) topOfParent(topSpace - dp(2))
+            else below(belowView, topSpace - dp(2))
+            endOfParent(sideMargin)
         })
-        add(seekBar, lParams(matchConstraints, wrapContent) {
-            below(valueLabel, seekBarMargin)
-            centerHorizontally(seekBarMargin)
+        add(slider, lParams(matchConstraints, wrapContent) {
+            below(valueBadge, dp(2))
+            centerHorizontally(dp(14))
         })
-        return seekBar
+        return slider
     }
 
     private fun showDialog() {
         var messageText: TextView? = null
-        val primarySeekBar: SeekBar
-        val secondarySeekBar: SeekBar
+        val primarySlider: Slider
+        val secondarySlider: Slider
         val dialogContent = context.constraintLayout {
+            setPadding(0, 0, 0, dp(4))
             if (dialogMessage != null) {
-                messageText = textView { text = dialogMessage }
+                messageText = textView {
+                    id = View.generateViewId()
+                    text = dialogMessage
+                    setTextColor(ContextCompat.getColor(context, R.color.ice_text_secondary))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                }
                 add(messageText, lParams {
                     verticalMargin = dp(8)
                     horizontalMargin = dp(24)
                 })
             }
-            primarySeekBar = addSeekBar(label, value, default, messageText)
-            secondarySeekBar = addSeekBar(secondaryLabel, secondaryValue, secondaryDefault, primarySeekBar)
+            primarySlider = addSliderRow(label, value, default, messageText)
+            secondarySlider = addSliderRow(secondaryLabel, secondaryValue, secondaryDefault, primarySlider)
         }
         AlertDialog.Builder(context)
             .setTitle(this@TwinSeekBarPreference.dialogTitle)
             .setView(dialogContent)
             .setPositiveButton(android.R.string.ok) { _, _ ->
-                val primary = valueForProgress(primarySeekBar.progress)
-                val secondary = valueForProgress(secondarySeekBar.progress)
+                val primary = valueForProgress(primarySlider.value.roundToInt())
+                val secondary = valueForProgress(secondarySlider.value.roundToInt())
                 setValue(primary, secondary)
             }
             .setNeutralButton(R.string.default_) { _, _ ->
@@ -170,12 +198,12 @@ class TwinSeekBarPreference @JvmOverloads constructor(
         }
     }
 
-    private fun progressForValue(value: Int) = (value - min) / step
+    private fun progressForValue(value: Int) = (value - min) / step.coerceAtLeast(1)
 
-    private fun valueForProgress(progress: Int) = (progress * step) + min
+    private fun valueForProgress(progress: Int) = (progress * step.coerceAtLeast(1)) + min
 
     private fun textForValue(value: Int, default: Int? = null): String =
-        if (value == default && defaultLabel != null) defaultLabel!! else "$value $unit"
+        if (value == default && defaultLabel != null) defaultLabel!! else "$value $unit".trim()
 
     object SimpleSummaryProvider : SummaryProvider<TwinSeekBarPreference> {
         override fun provideSummary(preference: TwinSeekBarPreference): CharSequence {

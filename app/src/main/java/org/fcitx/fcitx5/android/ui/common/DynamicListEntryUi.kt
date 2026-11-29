@@ -1,20 +1,20 @@
 /*
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * SPDX-FileCopyrightText: Copyright 2021-2023 Fcitx5 for Android Contributors
+ * SPDX-FileCopyrightText: Copyright 2021-2026 Fcitx5 for Android Contributors
  */
 package org.fcitx.fcitx5.android.ui.common
 
 import android.content.Context
+import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.View
-import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.checkbox.MaterialCheckBox
 import org.fcitx.fcitx5.android.R
 import splitties.dimensions.dp
 import splitties.resources.drawable
-import splitties.resources.resolveThemeAttribute
-import splitties.resources.styledColor
-import splitties.resources.styledDimenPxSize
 import splitties.resources.styledDrawable
-import splitties.views.backgroundColor
 import splitties.views.dsl.constraintlayout.after
 import splitties.views.dsl.constraintlayout.before
 import splitties.views.dsl.constraintlayout.centerVertically
@@ -25,96 +25,96 @@ import splitties.views.dsl.constraintlayout.matchConstraints
 import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
-import splitties.views.dsl.core.checkBox
 import splitties.views.dsl.core.imageButton
 import splitties.views.dsl.core.imageView
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.textView
+import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
 import splitties.views.imageDrawable
 import splitties.views.setPaddingDp
-import splitties.views.textAppearance
 
 class DynamicListEntryUi(override val ctx: Context) : Ui {
 
     val handleImage = imageView {
         imageDrawable = drawable(R.drawable.ic_baseline_drag_handle_24)!!.apply {
-            setTint(styledColor(android.R.attr.colorAccent))
+            setTint(ContextCompat.getColor(ctx, R.color.ice_accent))
         }
-        setPaddingDp(3, 0, 3, 0)
+        setPaddingDp(2, 0, 2, 0)
     }
 
-    val multiselectCheckBox = checkBox()
+    val multiselectCheckBox = view(::MaterialCheckBox)
 
-    val checkBox = checkBox()
+    val checkBox = view(::MaterialCheckBox)
 
     val nameText = textView {
-        setPaddingDp(0, 16, 0, 16)
-        textAppearance = ctx.resolveThemeAttribute(android.R.attr.textAppearanceListItem)
+        setPaddingDp(0, 14, 0, 14)
+        setTextColor(ContextCompat.getColor(ctx, R.color.ice_text_primary))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
 
     val editButton = imageButton {
-        background = styledDrawable(android.R.attr.selectableItemBackground)
+        background = styledDrawable(android.R.attr.selectableItemBackgroundBorderless)
         imageDrawable = drawable(R.drawable.ic_baseline_edit_24)!!.apply {
-            setTint(styledColor(android.R.attr.colorControlNormal))
+            setTint(ContextCompat.getColor(ctx, R.color.ice_icon_tint))
         }
     }
 
     val settingsButton = imageButton {
-        background = styledDrawable(android.R.attr.selectableItemBackground)
+        background = styledDrawable(android.R.attr.selectableItemBackgroundBorderless)
         imageDrawable = drawable(R.drawable.ic_baseline_settings_24)!!.apply {
-            setTint(styledColor(android.R.attr.colorControlNormal))
+            setTint(ContextCompat.getColor(ctx, R.color.ice_icon_tint))
         }
     }
 
     override val root: View = constraintLayout {
-        layoutParams = ViewGroup.LayoutParams(matchParent, wrapContent)
-        backgroundColor = styledColor(android.R.attr.colorBackground)
-        minHeight = styledDimenPxSize(android.R.attr.listPreferredItemHeightSmall)
+        layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
+        minHeight = dp(62)
 
-        val paddingStart = styledDimenPxSize(android.R.attr.listPreferredItemPaddingStart)
+        val hGap = dp(12)
 
         add(handleImage, lParams {
-            width = dp(30)
+            width = dp(28)
             height = matchConstraints
             centerVertically()
-            startOfParent(paddingStart)
+            startOfParent(dp(16))
         })
 
         add(multiselectCheckBox, lParams {
-            width = dp(30)
-            height = matchConstraints
+            width = wrapContent
+            height = wrapContent
             centerVertically()
-            after(handleImage, paddingStart)
+            after(handleImage, hGap)
         })
 
         add(checkBox, lParams {
-            width = dp(30)
-            height = matchConstraints
+            width = wrapContent
+            height = wrapContent
             centerVertically()
-            after(multiselectCheckBox, paddingStart)
+            after(multiselectCheckBox, hGap)
         })
 
         add(nameText, lParams {
             width = matchConstraints
             height = wrapContent
             centerVertically()
-            after(checkBox, paddingStart)
-            before(editButton)
+            after(checkBox, dp(14))
+            before(editButton, dp(4))
         })
 
         add(editButton, lParams {
-            width = dp(53)
-            height = matchConstraints
+            width = dp(44)
+            height = dp(44)
             centerVertically()
-            before(settingsButton)
+            before(settingsButton, dp(2))
         })
 
         add(settingsButton, lParams {
-            width = dp(53)
-            height = matchConstraints
+            width = dp(44)
+            height = dp(44)
             centerVertically()
-            endOfParent()
+            endOfParent(dp(8))
         })
     }
 }
