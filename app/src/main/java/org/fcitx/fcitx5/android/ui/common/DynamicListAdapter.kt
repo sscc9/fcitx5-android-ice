@@ -26,6 +26,8 @@ import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
 import splitties.dimensions.dp
 import java.util.Collections
 
+private const val PAYLOAD_CORNERS = "corners"
+
 abstract class DynamicListAdapter<T>(
     initialEntries: List<T>,
     val enableAddAndDelete: Boolean = true,
@@ -302,8 +304,4 @@ abstract class DynamicListAdapter<T>(
     }
 
     fun indexItem(item: T): Int = _entries.indexOf(item)
-
-    companion object {
-        private const val PAYLOAD_CORNERS = "corners"
-    }
 }
