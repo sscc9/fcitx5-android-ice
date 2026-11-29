@@ -31,6 +31,8 @@
         <item name="materialAlertDialogTheme">@style/IceAlertDialogTheme</item>
         <item name="actionOverflowMenuStyle">@style/IceOverflowMenuStyle</item>
         <item name="popupMenuStyle">@style/IceOverflowMenuStyle</item>
+        <item name="dropDownListViewStyle">@style/IceDropDownListViewStyle</item>
+        <item name="android:dropDownListViewStyle">@style/IceDropDownListViewStyle</item>
         <item name="colorLogFatal">@color/red_A700</item>
         <item name="colorLogError">@color/red_400</item>
         <item name="colorLogWarning">@color/yellow_800</item>
@@ -54,6 +56,14 @@
         <item name="colorOutlineVariant">@color/ice_outline_variant</item>
         <item name="android:textColorPrimary">@color/ice_text_primary</item>
         <item name="android:textColorSecondary">@color/ice_text_secondary</item>
+        <item name="listChoiceBackgroundIndicator">@drawable/bg_ice_dialog_item_ripple</item>
+        <item name="android:listChoiceBackgroundIndicator">@drawable/bg_ice_dialog_item_ripple</item>
+    </style>
+
+    <style name="IceDropDownListViewStyle" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/bg_ice_popup_item_ripple</item>
+        <item name="android:divider">@null</item>
+        <item name="android:dividerHeight">0dp</item>
     </style>
 
     <style name="IceOverflowMenuStyle" parent="Widget.Material3.PopupMenu.Overflow">
