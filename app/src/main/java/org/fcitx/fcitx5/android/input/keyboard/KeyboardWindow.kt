@@ -74,7 +74,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     }
     private var currentKeyboardName = ""
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
-    private var isPasswordOrAsciiField = false
+    private var isPasswordField = false
     private var latestPunctuationMapping: Map<String, String> = emptyMap()
 
     private val currentKeyboard: BaseKeyboard? get() = keyboards[currentKeyboardName]
@@ -84,7 +84,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     ): String {
         val use18Key = AppPrefs.getInstance().keyboard.shuangpinKeyboardLayout.getValue() ==
             ShuangpinKeyboardLayout.EighteenKey
-        return if (use18Key && !isPasswordOrAsciiField && Shuangpin18KeyHelper.isShuangpinInputMethod(ime)) {
+        return if (use18Key && !isPasswordField && Shuangpin18KeyHelper.isShuangpinInputMethod(ime)) {
             EighteenKeyKeyboard.Name
         } else {
             TextKeyboard.Name
@@ -158,13 +158,10 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         val inputClass = info.inputType and InputType.TYPE_MASK_CLASS
         val variation = info.inputType and InputType.TYPE_MASK_VARIATION
-        isPasswordOrAsciiField = inputClass == InputType.TYPE_CLASS_TEXT && variation in setOf(
+        isPasswordField = inputClass == InputType.TYPE_CLASS_TEXT && variation in setOf(
             InputType.TYPE_TEXT_VARIATION_PASSWORD,
             InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
             InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_URI,
-            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
         )
         val targetLayout = when (inputClass) {
             InputType.TYPE_CLASS_NUMBER -> NumberKeyboard.Name
