@@ -33,31 +33,56 @@ class EighteenKeyKeyboard(
         private const val Row2W = 1f / 6f
         private const val Row3W = 0.14f
 
+        private fun singleKey(char: String, alt: String, width: Float) =
+            AlphabetKey(
+                character = char,
+                punctuation = alt,
+                percentWidth = width,
+                popup = arrayOf(
+                    KeyDef.Popup.AltPreview(char, alt),
+                    KeyDef.Popup.Keyboard.Explicit(arrayOf(alt, char), transformPunctuation = true)
+                )
+            )
+
+        private fun dualKey(
+            display: String,
+            first: String,
+            second: String,
+            alt: String,
+            width: Float
+        ) = DualAlphabetKey(
+            displayText = display,
+            primaryChar = first,
+            punctuation = alt,
+            percentWidth = width,
+            popupLetters = arrayOf(alt, first, second)
+        )
+
         private val TopThreeRows: List<List<KeyDef>> = listOf(
             listOf(
-                AlphabetKey("Q", "1", percentWidth = Row1W),
-                DualAlphabetKey("W E", "W", "2", Row1W, popupLetters = arrayOf("W", "E", "2")),
-                DualAlphabetKey("R T", "R", "3", Row1W, popupLetters = arrayOf("R", "T", "3")),
-                AlphabetKey("Y", "4", percentWidth = Row1W),
-                AlphabetKey("U", "5", percentWidth = Row1W),
-                DualAlphabetKey("I O", "I", "6", Row1W, popupLetters = arrayOf("I", "O", "6")),
-                AlphabetKey("P", "7", percentWidth = Row1W),
+                singleKey("Q", "1", Row1W),
+                dualKey("W E", "W", "E", "2", Row1W),
+                dualKey("R T", "R", "T", "3", Row1W),
+                singleKey("Y", "4", Row1W),
+                singleKey("U", "5", Row1W),
+                dualKey("I O", "I", "O", "6", Row1W),
+                singleKey("P", "7", Row1W),
             ),
             listOf(
-                AlphabetKey("A", "8", percentWidth = Row2W),
-                DualAlphabetKey("S D", "S", "9", Row2W, popupLetters = arrayOf("S", "D", "9")),
-                DualAlphabetKey("F G", "F", "0", Row2W, popupLetters = arrayOf("F", "G", "0")),
-                AlphabetKey("H", "@", percentWidth = Row2W),
-                DualAlphabetKey("J K", "J", "-", Row2W, popupLetters = arrayOf("J", "K", "-")),
-                AlphabetKey("L", "/", percentWidth = Row2W),
+                singleKey("A", "8", Row2W),
+                dualKey("S D", "S", "D", "9", Row2W),
+                dualKey("F G", "F", "G", "0", Row2W),
+                singleKey("H", "\\", Row2W),
+                dualKey("J K", "J", "K", "(", Row2W),
+                singleKey("L", ")", Row2W),
             ),
             listOf(
                 CapsKey(),
-                AlphabetKey("Z", ":", percentWidth = Row3W),
-                DualAlphabetKey("X C", "X", "\"", Row3W, popupLetters = arrayOf("X", "C", "\"")),
-                AlphabetKey("V", "?", percentWidth = Row3W),
-                DualAlphabetKey("B N", "B", "!", Row3W, popupLetters = arrayOf("B", "N", "!")),
-                AlphabetKey("M", "~", percentWidth = Row3W),
+                singleKey("Z", ":", Row3W),
+                dualKey("X C", "X", "C", "\"", Row3W),
+                singleKey("V", "?", Row3W),
+                dualKey("B N", "B", "N", "!", Row3W),
+                singleKey("M", "^", Row3W),
                 BackspaceKey(),
             ),
         )
@@ -175,7 +200,7 @@ class EighteenKeyKeyboard(
             is PopupAction.PreviewAction -> {
                 val c = action.content
                 when {
-                    c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
+                    c.isNotEmpty() && c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
                     c.length == 1 -> action.copy(content = transformPunctuation(c))
                     else -> action
                 }
@@ -183,9 +208,33 @@ class EighteenKeyKeyboard(
             is PopupAction.PreviewUpdateAction -> {
                 val c = action.content
                 when {
-                    c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
+                    c.isNotEmpty() && c.all { it.isLetter() } -> action.copy(content = displayAlphabet(c))
                     c.length == 1 -> action.copy(content = transformPunctuation(c))
                     else -> action
+                }
+            }
+            is PopupAction.ShowKeyboardAction -> {
+                when (val keyboard = action.keyboard) {
+                    is KeyDef.Popup.Keyboard.Preset -> {
+                        val label = keyboard.label
+                        if (label.length == 1 && label[0].isLetter()) {
+                            action.copy(keyboard = keyboard.copy(label = transformAlphabet(label)))
+                        } else action
+                    }
+                    is KeyDef.Popup.Keyboard.Explicit -> {
+                        val transformed = Array(keyboard.items.size) { i ->
+                            val item = keyboard.items[i]
+                            if (item.length == 1 && item[0].isLetter()) {
+                                if (capsState == TextKeyboard.CapsState.None) item.uppercase() else item.lowercase()
+                            } else item
+                        }
+                        action.copy(
+                            keyboard = KeyDef.Popup.Keyboard.Explicit(
+                                transformed,
+                                keyboard.transformPunctuation
+                            )
+                        )
+                    }
                 }
             }
             else -> action

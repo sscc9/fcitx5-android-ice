@@ -85,7 +85,7 @@ class DualAlphabetKey(
     ),
     arrayOf(
         Popup.AltPreview(displayText.replace(" ", ""), punctuation),
-        Popup.Keyboard.Explicit(popupLetters)
+        Popup.Keyboard.Explicit(popupLetters, transformPunctuation = true)
     )
 )
 

@@ -75,6 +75,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     private var currentKeyboardName = ""
     private var lastSymbolType: String by AppPrefs.getInstance().internal.lastSymbolLayout
     private var isPasswordOrAsciiField = false
+    private var latestPunctuationMapping: Map<String, String> = emptyMap()
 
     private val currentKeyboard: BaseKeyboard? get() = keyboards[currentKeyboardName]
 
@@ -127,6 +128,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.onAttach()
             it.onReturnDrawableUpdate(returnKeyDrawable.resourceId)
             it.onInputMethodUpdate(fcitx.runImmediately { inputMethodEntryCached })
+            it.onPunctuationUpdate(latestPunctuationMapping)
         }
     }
 
@@ -184,6 +186,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     }
 
     override fun onPunctuationUpdate(mapping: Map<String, String>) {
+        latestPunctuationMapping = mapping
         currentKeyboard?.onPunctuationUpdate(mapping)
     }
 

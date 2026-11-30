@@ -128,7 +128,9 @@ class PopupComponent :
             }
             is KeyDef.Popup.Keyboard.Explicit -> {
                 keys = keyboard.items
-                labels = keyboard.items
+                labels = if (keyboard.transformPunctuation && punctuation.enabled) {
+                    Array(keys.size) { punctuation.transform(keys[it]) }
+                } else keys
             }
         }
         // clear popup preview text         OR create empty popup preview

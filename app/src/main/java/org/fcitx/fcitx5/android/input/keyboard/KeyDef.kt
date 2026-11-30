@@ -129,7 +129,10 @@ open class KeyDef(
             data class Preset(val label: String, val transformPunctuation: Boolean = true) :
                 Keyboard()
 
-            class Explicit(val items: Array<String>) : Keyboard()
+            class Explicit(
+                val items: Array<String>,
+                val transformPunctuation: Boolean = false
+            ) : Keyboard()
         }
 
         class Menu(val items: Array<Item>) : Popup() {
