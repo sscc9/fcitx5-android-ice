@@ -49,6 +49,8 @@ import org.fcitx.fcitx5.android.ui.main.CropImageActivity.CropResult
 import org.fcitx.fcitx5.android.utils.DarkenColorFilter
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.parcelable
+import org.fcitx.fcitx5.android.utils.syncActivityNightMode
+import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import splitties.dimensions.dp
 import splitties.resources.color
 import splitties.resources.resolveThemeAttribute
@@ -256,8 +258,12 @@ class CustomThemeActivity : AppCompatActivity() {
         previewUi.setTheme(theme, filteredDrawable)
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        syncAppNightMode(newBase, newBase.resources.configuration)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         // recover from bundle
         val originTheme = intent?.parcelable<Theme.Custom>(ORIGIN_THEME)?.also { t ->
@@ -477,6 +483,16 @@ class CustomThemeActivity : AppCompatActivity() {
             done()
         }
         return true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncActivityNightMode()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) syncActivityNightMode()
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {

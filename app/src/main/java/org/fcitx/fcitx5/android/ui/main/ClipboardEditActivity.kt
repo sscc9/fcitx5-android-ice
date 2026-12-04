@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
@@ -22,6 +23,8 @@ import org.fcitx.fcitx5.android.databinding.ActivityClipboardEditBinding
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.fcitx.fcitx5.android.utils.inputMethodManager
 import org.fcitx.fcitx5.android.utils.str
+import org.fcitx.fcitx5.android.utils.syncActivityNightMode
+import org.fcitx.fcitx5.android.utils.syncAppNightMode
 
 class ClipboardEditActivity : AppCompatActivity() {
 
@@ -31,8 +34,12 @@ class ClipboardEditActivity : AppCompatActivity() {
 
     private var entryId: Int = -1
 
+    override fun attachBaseContext(newBase: Context) {
+        syncAppNightMode(newBase, newBase.resources.configuration)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         window.attributes.gravity = Gravity.TOP
         val binding = ActivityClipboardEditBinding.inflate(layoutInflater).apply {
@@ -64,7 +71,13 @@ class ClipboardEditActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        syncActivityNightMode()
         processIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncActivityNightMode()
     }
 
     private fun processIntent(intent: Intent) {

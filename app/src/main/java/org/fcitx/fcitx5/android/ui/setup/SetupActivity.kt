@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.ui.setup
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -26,6 +27,8 @@ import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.firstUndonePage
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.isLastPage
 import org.fcitx.fcitx5.android.utils.notificationManager
+import org.fcitx.fcitx5.android.utils.syncActivityNightMode
+import org.fcitx.fcitx5.android.utils.syncAppNightMode
 
 class SetupActivity : AppCompatActivity() {
 
@@ -35,8 +38,12 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var prevButton: Button
     private lateinit var nextButton: Button
 
+    override fun attachBaseContext(newBase: Context) {
+        syncAppNightMode(newBase, newBase.resources.configuration)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val binding = ActivitySetupBinding.inflate(layoutInflater)
@@ -72,6 +79,16 @@ class SetupActivity : AppCompatActivity() {
         updateButtons()
         shown = true
         createNotificationChannel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncActivityNightMode()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) syncActivityNightMode()
     }
 
     private fun updateButtons() {

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
+import android.content.Context
 import android.os.Bundle
 import android.view.Menu
 import android.view.ViewGroup
@@ -27,6 +28,8 @@ import org.fcitx.fcitx5.android.utils.DeviceInfo
 import org.fcitx.fcitx5.android.utils.Logcat
 import org.fcitx.fcitx5.android.utils.iso8601UTCDateTime
 import org.fcitx.fcitx5.android.utils.item
+import org.fcitx.fcitx5.android.utils.syncActivityNightMode
+import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.resources.styledColor
 import splitties.views.topPadding
@@ -56,8 +59,12 @@ class LogActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        syncAppNightMode(newBase, newBase.resources.configuration)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val binding = ActivityLogBinding.inflate(layoutInflater)
@@ -92,6 +99,16 @@ class LogActivity : AppCompatActivity() {
             logView.setLogcat(Logcat())
         }
         registerLauncher()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        syncActivityNightMode()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) syncActivityNightMode()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

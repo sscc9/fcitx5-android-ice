@@ -16,7 +16,6 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.ThemeManager.activeTheme
 import org.fcitx.fcitx5.android.utils.WeakHashSet
 import org.fcitx.fcitx5.android.utils.appContext
-import org.fcitx.fcitx5.android.utils.resolveSystemDarkMode
 import org.fcitx.fcitx5.android.utils.syncAppNightMode
 
 object ThemeManager {
@@ -137,16 +136,14 @@ object ThemeManager {
     }
 
     fun init(configuration: Configuration) {
-        syncAppNightMode(appContext, configuration)
-        isDarkMode = resolveSystemDarkMode(appContext, configuration)
+        isDarkMode = syncAppNightMode(appContext, configuration)
         // fire all `OnThemeChangedListener`s on theme preferences change
         prefs.registerOnChangeListener(onThemePrefsChange)
         _activeTheme = evaluateActiveTheme()
     }
 
     fun onSystemPlatteChange(newConfig: Configuration, context: Context = appContext) {
-        syncAppNightMode(context, newConfig)
-        isDarkMode = resolveSystemDarkMode(context, newConfig)
+        isDarkMode = syncAppNightMode(context, newConfig)
         monetThemes = listOf(ThemeMonet.getLight(), ThemeMonet.getDark())
         // `ManagedThemePreference` finds a theme with same name in `getAllThemes()`
         // thus `evaluateActiveTheme()` should be called after updating `monetThemes`
@@ -157,9 +154,8 @@ object ThemeManager {
      * Re-evaluates system dark mode on demand (e.g. when the IME window is shown or Settings gains focus).
      * Also keeps AppCompat Activity DayNight mode synced with live system state.
      */
-    fun syncSystemDarkMode(context: Context, newConfig: Configuration? = null) {
-        syncAppNightMode(context, newConfig)
-        val currentDark = resolveSystemDarkMode(context, newConfig)
+    fun syncSystemDarkMode(context: Context, newConfig: Configuration? = null): Boolean {
+        val currentDark = syncAppNightMode(context, newConfig)
         if (currentDark != isDarkMode) {
             isDarkMode = currentDark
             monetThemes = listOf(ThemeMonet.getLight(), ThemeMonet.getDark())
@@ -167,6 +163,7 @@ object ThemeManager {
                 activeTheme = evaluateActiveTheme()
             }
         }
+        return currentDark
     }
 
     @RequiresApi(Build.VERSION_CODES.N)

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -30,6 +31,8 @@ import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.parcelable
 import org.fcitx.fcitx5.android.utils.startActivity
+import org.fcitx.fcitx5.android.utils.syncActivityNightMode
+import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import splitties.dimensions.dp
 import splitties.views.topPadding
 
@@ -39,8 +42,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var navController: NavController
 
+    override fun attachBaseContext(newBase: Context) {
+        syncAppNightMode(newBase, newBase.resources.configuration)
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val binding = ActivityMainBinding.inflate(layoutInflater)
@@ -81,13 +88,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
+        syncActivityNightMode()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            org.fcitx.fcitx5.android.data.theme.ThemeManager.syncSystemDarkMode(this)
+            syncActivityNightMode()
         }
     }
 
