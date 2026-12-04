@@ -27,8 +27,8 @@ import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.firstUndonePage
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.isLastPage
 import org.fcitx.fcitx5.android.utils.notificationManager
+import org.fcitx.fcitx5.android.utils.prepareActivityNightMode
 import org.fcitx.fcitx5.android.utils.syncActivityNightMode
-import org.fcitx.fcitx5.android.utils.syncAppNightMode
 
 class SetupActivity : AppCompatActivity() {
 
@@ -39,7 +39,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var nextButton: Button
 
     override fun attachBaseContext(newBase: Context) {
-        syncAppNightMode(newBase, newBase.resources.configuration)
+        prepareActivityNightMode(newBase)
         super.attachBaseContext(newBase)
     }
 

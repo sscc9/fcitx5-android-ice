@@ -22,9 +22,9 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.databinding.ActivityClipboardEditBinding
 import org.fcitx.fcitx5.android.utils.clipboardManager
 import org.fcitx.fcitx5.android.utils.inputMethodManager
+import org.fcitx.fcitx5.android.utils.prepareActivityNightMode
 import org.fcitx.fcitx5.android.utils.str
 import org.fcitx.fcitx5.android.utils.syncActivityNightMode
-import org.fcitx.fcitx5.android.utils.syncAppNightMode
 
 class ClipboardEditActivity : AppCompatActivity() {
 
@@ -35,7 +35,7 @@ class ClipboardEditActivity : AppCompatActivity() {
     private var entryId: Int = -1
 
     override fun attachBaseContext(newBase: Context) {
-        syncAppNightMode(newBase, newBase.resources.configuration)
+        prepareActivityNightMode(newBase)
         super.attachBaseContext(newBase)
     }
 

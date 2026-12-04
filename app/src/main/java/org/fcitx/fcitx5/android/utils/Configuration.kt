@@ -9,9 +9,12 @@ import android.app.UiModeManager
 import android.content.Context
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+
+private val lastNightModeRecreateAt = HashMap<Class<*>, Long>()
 
 fun Configuration.isDarkMode(): Boolean =
     uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -22,11 +25,19 @@ fun Configuration.isDarkMode(): Boolean =
  * may stay cached at a stale `UI_MODE_NIGHT_YES` inside resident IME processes after manually
  * turning off system dark mode.
  *
+ * Always obtains [UiModeManager] from [appContext] rather than an Activity's unattached `newBase`
+ * (whose `outerContext` points to the Activity before `super.attachBaseContext` sets `mBase`).
+ *
  * @param newConfig Pass ONLY a fresh [Configuration] received directly from `onConfigurationChanged`
  *                  or `attachBaseContext(newBase)`. Leave `null` when polling on demand.
  */
 fun resolveSystemDarkMode(context: Context, newConfig: Configuration? = null): Boolean {
-    val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+    val serviceCtx = runCatching { appContext }.getOrNull()
+        ?: runCatching { context.applicationContext }.getOrNull()
+        ?: context
+    val uiModeManager = runCatching {
+        serviceCtx.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+    }.getOrNull()
     when (uiModeManager?.nightMode) {
         UiModeManager.MODE_NIGHT_NO -> return false
         UiModeManager.MODE_NIGHT_YES -> return true
@@ -40,8 +51,8 @@ fun resolveSystemDarkMode(context: Context, newConfig: Configuration? = null): B
         }
     }
     val liveCtx = when (context) {
-        is InputMethodService -> context.window?.window?.context ?: context
-        else -> context.applicationContext ?: context
+        is InputMethodService -> context.window?.window?.context ?: serviceCtx
+        else -> serviceCtx
     }
     return liveCtx.resources.configuration.isDarkMode()
 }
@@ -68,8 +79,21 @@ fun syncAppNightMode(context: Context, newConfig: Configuration? = null): Boolea
 }
 
 /**
+ * Safe helper for `AppCompatActivity.attachBaseContext(newBase)`: syncs [AppCompatDelegate]
+ * using [appContext] (never touching unattached `newBase` system services) before AppCompat
+ * creates the Activity's themed resources.
+ */
+fun prepareActivityNightMode(newBase: Context) {
+    runCatching {
+        val ctx = runCatching { appContext }.getOrNull() ?: newBase
+        syncAppNightMode(ctx, newBase.resources.configuration)
+    }
+}
+
+/**
  * Ensures an already-attached [AppCompatActivity] matches the live system dark mode,
- * recreating it if a background `singleTask` instance stayed on the previous mode.
+ * recreating it at most once per cooldown window if a background `singleTask` instance
+ * stayed on the previous mode.
  */
 fun AppCompatActivity.syncActivityNightMode() {
     val prevMode = AppCompatDelegate.getDefaultNightMode()
@@ -77,8 +101,13 @@ fun AppCompatActivity.syncActivityNightMode() {
     if (isFinishing || isDestroyed) return
     val modeChanged = AppCompatDelegate.getDefaultNightMode() != prevMode
     if (!modeChanged && resources.configuration.isDarkMode() != expectedDark) {
-        if (!delegate.applyDayNight()) {
-            recreate()
+        val now = SystemClock.elapsedRealtime()
+        val last = lastNightModeRecreateAt[javaClass] ?: 0L
+        if (now - last > 1500L) {
+            lastNightModeRecreateAt[javaClass] = now
+            if (!delegate.applyDayNight()) {
+                recreate()
+            }
         }
     }
 }

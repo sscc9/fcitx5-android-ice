@@ -30,9 +30,9 @@ import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
 import org.fcitx.fcitx5.android.utils.parcelable
+import org.fcitx.fcitx5.android.utils.prepareActivityNightMode
 import org.fcitx.fcitx5.android.utils.startActivity
 import org.fcitx.fcitx5.android.utils.syncActivityNightMode
-import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import splitties.dimensions.dp
 import splitties.views.topPadding
 
@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
 
     override fun attachBaseContext(newBase: Context) {
-        syncAppNightMode(newBase, newBase.resources.configuration)
+        prepareActivityNightMode(newBase)
         super.attachBaseContext(newBase)
     }
 

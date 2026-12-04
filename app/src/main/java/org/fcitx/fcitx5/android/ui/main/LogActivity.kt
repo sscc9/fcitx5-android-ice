@@ -28,8 +28,8 @@ import org.fcitx.fcitx5.android.utils.DeviceInfo
 import org.fcitx.fcitx5.android.utils.Logcat
 import org.fcitx.fcitx5.android.utils.iso8601UTCDateTime
 import org.fcitx.fcitx5.android.utils.item
+import org.fcitx.fcitx5.android.utils.prepareActivityNightMode
 import org.fcitx.fcitx5.android.utils.syncActivityNightMode
-import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.resources.styledColor
 import splitties.views.topPadding
@@ -60,7 +60,7 @@ class LogActivity : AppCompatActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        syncAppNightMode(newBase, newBase.resources.configuration)
+        prepareActivityNightMode(newBase)
         super.attachBaseContext(newBase)
     }
 

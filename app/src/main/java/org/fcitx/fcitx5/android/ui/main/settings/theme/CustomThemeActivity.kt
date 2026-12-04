@@ -49,8 +49,8 @@ import org.fcitx.fcitx5.android.ui.main.CropImageActivity.CropResult
 import org.fcitx.fcitx5.android.utils.DarkenColorFilter
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.parcelable
+import org.fcitx.fcitx5.android.utils.prepareActivityNightMode
 import org.fcitx.fcitx5.android.utils.syncActivityNightMode
-import org.fcitx.fcitx5.android.utils.syncAppNightMode
 import splitties.dimensions.dp
 import splitties.resources.color
 import splitties.resources.resolveThemeAttribute
@@ -259,7 +259,7 @@ class CustomThemeActivity : AppCompatActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        syncAppNightMode(newBase, newBase.resources.configuration)
+        prepareActivityNightMode(newBase)
         super.attachBaseContext(newBase)
     }
 
