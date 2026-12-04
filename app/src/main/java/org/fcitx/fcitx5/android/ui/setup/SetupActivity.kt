@@ -81,16 +81,6 @@ class SetupActivity : AppCompatActivity() {
         createNotificationChannel()
     }
 
-    override fun onResume() {
-        super.onResume()
-        syncActivityNightMode()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) syncActivityNightMode()
-    }
-
     private fun updateButtons() {
         val allDone = !SetupPage.hasUndonePage()
         val isFirstPage = viewPager.currentItem == 0
@@ -105,6 +95,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
+        syncActivityNightMode()
         supportFragmentManager.fragments.forEach {
             if (it.isVisible) (it as SetupFragment).sync()
         }
@@ -146,6 +137,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onResume() {
         notificationManager.cancel(NOTIFY_ID)
         super.onResume()
+        syncActivityNightMode()
     }
 
     private inner class Adapter : FragmentStateAdapter(this) {
