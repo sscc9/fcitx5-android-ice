@@ -44,17 +44,14 @@ class PopupComponent :
 
     private val showingContainerUi = HashMap<Int, PopupContainerUi>()
 
-    private val keyBottomMargin by lazy {
-        context.dp(ThemeManager.prefs.keyVerticalMargin.getValue())
-    }
     private val popupWidth by lazy {
         context.dp(38)
     }
-    private val popupHeight by lazy {
-        context.dp(116)
-    }
     private val popupKeyHeight by lazy {
         context.dp(48)
+    }
+    private val popupGap by lazy {
+        context.dp(4)
     }
     private val popupRadius by lazy {
         context.dp(ThemeManager.prefs.keyRadius.getValue()).toFloat()
@@ -94,10 +91,9 @@ class PopupComponent :
             lastShowTime = System.currentTimeMillis()
             setText(content)
         }
-        popup.root.layoutParams = FrameLayout.LayoutParams(popupWidth, popupHeight).apply {
-            // align popup bottom with key border bottom [^1]
-            topMargin = bounds.bottom - popupHeight - keyBottomMargin
-            leftMargin = (bounds.left + bounds.right - popupWidth) / 2
+        popup.root.layoutParams = FrameLayout.LayoutParams(popupWidth, popupKeyHeight).apply {
+            topMargin = bounds.top - popupKeyHeight - popupGap - rootBounds.top
+            leftMargin = (bounds.left + bounds.right - popupWidth) / 2 - rootBounds.left
         }
         // make sure that popup.root does not have parent view before adding it under root container
         // it's wired that on some devices it would have a parent view despite it was newly created
@@ -133,8 +129,11 @@ class PopupComponent :
                 } else keys
             }
         }
-        // clear popup preview text         OR create empty popup preview
-        showingEntryUi[viewId]?.setText("") ?: showPopup(viewId, "", bounds)
+        // dismiss key preview popup so the long-press popup keyboard floats cleanly on its own
+        showingEntryUi[viewId]?.let {
+            dismissJobs.remove(viewId)?.cancel()
+            dismissPopupEntry(viewId, it)
+        }
         val keyboardUi = PopupKeyboardUi(
             context,
             theme,
@@ -144,8 +143,7 @@ class PopupComponent :
             popupRadius,
             popupWidth,
             popupKeyHeight,
-            // position popup keyboard higher, because of [^1]
-            popupHeight + keyBottomMargin,
+            popupGap,
             keys,
             labels
         )
@@ -154,6 +152,7 @@ class PopupComponent :
 
     private fun showMenu(viewId: Int, menu: KeyDef.Popup.Menu, bounds: Rect) {
         showingEntryUi[viewId]?.let {
+            dismissJobs.remove(viewId)?.cancel()
             dismissPopupEntry(viewId, it)
         }
         val menuUi = PopupMenuUi(

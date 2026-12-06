@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.popup
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.view.ViewOutlineProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.AutoScaleTextView
@@ -37,8 +38,7 @@ import kotlin.math.roundToInt
  * @param radius popup keyboard and key radius
  * @param keyWidth key width in popup keyboard
  * @param keyHeight key height in popup keyboard
- * @param popupHeight popup preview view height. Used to transform gesture coordinate from
- * trigger view to popup keyboard view. See [offsetX] and [offsetY].
+ * @param popupGap vertical gap between trigger view top and popup keyboard bottom. See [offsetY].
  * @param keys character to commit when triggered
  * @param labels symbols to show on keys
  */
@@ -51,7 +51,7 @@ class PopupKeyboardUi(
     private val radius: Float,
     private val keyWidth: Int,
     private val keyHeight: Int,
-    private val popupHeight: Int,
+    private val popupGap: Int,
     private val keys: Array<String>,
     private val labels: Array<String>
 ) : PopupContainerUi(ctx, theme, outerBounds, triggerBounds, onDismissSelf) {
@@ -72,15 +72,22 @@ class PopupKeyboardUi(
         }
     }
 
+    private val containerRadius = maxOf(radius, ctx.dp(10f))
+
     private val inactiveBackground = GradientDrawable().apply {
-        cornerRadius = radius
+        cornerRadius = containerRadius
         setColor(theme.popupBackgroundColor)
+        setStroke(ctx.dp(1) / 2, theme.dividerColor)
     }
 
-    private val focusBackground = GradientDrawable().apply {
-        cornerRadius = radius
-        setColor(theme.genericActiveBackgroundColor)
-    }
+    private val focusBackground = InsetDrawable(
+        GradientDrawable().apply {
+            val focusInset = ctx.dp(3f)
+            cornerRadius = maxOf(containerRadius - focusInset, ctx.dp(6f))
+            setColor(theme.genericActiveBackgroundColor)
+        },
+        ctx.dp(3)
+    )
 
     private val rowCount: Int
     private val columnCount: Int
@@ -128,7 +135,7 @@ class PopupKeyboardUi(
      * `2.` parts of both offset transform it from `p` to `c`.
      */
     override val offsetX = ((triggerBounds.width() - keyWidth) / 2) - (keyWidth * focusColumn)
-    override val offsetY = (triggerBounds.height() - popupHeight) - (keyHeight * (rowCount - 1))
+    override val offsetY = -(keyHeight * rowCount + popupGap)
 
     private val columnOrder = createColumnOrder(columnCount, focusColumn)
 
@@ -162,7 +169,8 @@ class PopupKeyboardUi(
     override val root = verticalLayout root@{
         background = inactiveBackground
         outlineProvider = ViewOutlineProvider.BACKGROUND
-        elevation = dp(2f)
+        clipToOutline = true
+        elevation = dp(5f)
         // add rows in reverse order, because newly added view shows at bottom
         for (i in rowCount - 1 downTo 0) {
             val order = keyOrders[i]
